@@ -1015,11 +1015,17 @@
 
     function getMonthKey(item) {
       if (item.isoDate && item.isoDate.length >= 7) return item.isoDate.slice(0, 7);
-      return '2026-12';
+      const legacyDate = item.date ? new Date(item.date) : null;
+      if (legacyDate && !Number.isNaN(legacyDate.getTime())) {
+        const pad = n => String(n).padStart(2, '0');
+        return `${legacyDate.getFullYear()}-${pad(legacyDate.getMonth() + 1)}`;
+      }
+      return 'UNKNOWN';
     }
 
     function formatMonthLabel(ym) {
       if (ym === 'ALL') return 'All Months';
+      if (ym === 'UNKNOWN') return 'Undated Entries';
       const [y, m] = ym.split('-').map(Number);
       const d = new Date(y, (m || 1) - 1, 1);
       return d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
@@ -1915,7 +1921,7 @@
           customShares[m.id] = val;
           sum += val;
         });
-        if (Math.abs(sum - amount) > 1) {
+        if (Math.abs(sum - amount) > 0.01) {
           showToast(`Custom split ka total (${formatINR(sum)}) amount (${formatINR(amount)}) ke barabar hona chahiye`);
           return;
         }
@@ -2400,13 +2406,37 @@
     document.getElementById('input-import-json').addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        showToast('Backup file 5 MB se chhoti honi chahiye');
+        e.target.value = '';
+        return;
+      }
       const reader = new FileReader();
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
-          if (parsed && Array.isArray(parsed.members) && parsed.members.length === 3) {
+          const validMembers = parsed && Array.isArray(parsed.members) && parsed.members.length === 3 &&
+            parsed.members.every(m => m && typeof m.id === 'string' && typeof m.name === 'string');
+          const validRecords = (key, validate) => parsed[key] === undefined ||
+            (Array.isArray(parsed[key]) && parsed[key].every(validate));
+          const valid = validMembers &&
+            validRecords('advances', a => a && typeof a.id === 'string' && typeof a.memberId === 'string' && Number.isFinite(Number(a.amount)) && Number(a.amount) > 0) &&
+            validRecords('expenses', x => x && typeof x.id === 'string' && typeof x.title === 'string' && Number.isFinite(Number(x.amount)) && Number(x.amount) > 0) &&
+            validRecords('settlements', s => s && typeof s.id === 'string' && Number.isFinite(Number(s.amount)) && Number(s.amount) > 0) &&
+            validRecords('archives', a => a && typeof a === 'object') &&
+            validRecords('recurringBills', b => b && typeof b.id === 'string' && typeof b.title === 'string' && Number.isFinite(Number(b.amount)) && Number(b.amount) > 0);
+          if (valid) {
+            const currentSyncUrl = state.syncUrl;
+            parsed.settlements = Array.isArray(parsed.settlements) ? parsed.settlements : [];
+            parsed.deletedIds = Array.isArray(parsed.deletedIds) ? parsed.deletedIds : [];
+            parsed.archives = Array.isArray(parsed.archives) ? parsed.archives : [];
+            parsed.recurringBills = Array.isArray(parsed.recurringBills) ? parsed.recurringBills : [];
+            parsed.advances = Array.isArray(parsed.advances) ? parsed.advances : [];
+            parsed.expenses = Array.isArray(parsed.expenses) ? parsed.expenses : [];
             state = parsed;
-            saveState();
+            // A backup file must not silently redirect cloud sync or overwrite a cloud database.
+            state.syncUrl = currentSyncUrl || '';
+            saveState(true);
             renderAll();
             showToast('Backup data restored!');
           } else {

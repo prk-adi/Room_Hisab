@@ -1,8 +1,10 @@
 const CACHE_NAME = 'roomhisab-pwa-v1';
-const ASSETS = [
+const APP_SHELL = [
   './',
   './index.html',
-  './manifest.json',
+  './manifest.json'
+];
+const OPTIONAL_ASSETS = [
   'https://cdn.tailwindcss.com/3.4.17',
   'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js',
   'https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js'
@@ -10,7 +12,13 @@ const ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
+    caches.open(CACHE_NAME).then(async (cache) => {
+      // Keep the app shell available even when a third-party CDN is offline.
+      await cache.addAll(APP_SHELL);
+      await Promise.all(OPTIONAL_ASSETS.map((asset) =>
+        cache.add(asset).catch(() => {})
+      ));
+    })
   );
   self.skipWaiting();
 });
