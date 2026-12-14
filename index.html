@@ -1,0 +1,2246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="RoomHisab" />
+  <link id="pwa-manifest" rel="manifest" href="./manifest.json" />
+  <title>Room Hisab</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tab-active {
+      background-color: #4f46e5;
+      color: #ffffff;
+    }
+    .tab-inactive {
+      background-color: #f1f5f9;
+      color: #475569;
+    }
+    .tab-inactive:hover {
+      background-color: #e2e8f0;
+    }
+    body.dark-mode {
+      background-color: #0f172a;
+      color: #f1f5f9;
+    }
+    body.dark-mode header,
+    body.dark-mode section.bg-white,
+    body.dark-mode #modal-names > div,
+    body.dark-mode #modal-reset > div,
+    body.dark-mode #modal-low-alert > div,
+    body.dark-mode #modal-sync > div,
+    body.dark-mode #modal-pwa > div,
+    body.dark-mode #modal-edit-entry > div,
+    body.dark-mode #modal-recurring > div {
+      background-color: #1e293b !important;
+      border-color: #334155 !important;
+      color: #f1f5f9 !important;
+    }
+    body.dark-mode .bg-slate-50,
+    body.dark-mode .bg-slate-50\/70,
+    body.dark-mode .bg-slate-100 {
+      background-color: #0f172a !important;
+      border-color: #334155 !important;
+    }
+    body.dark-mode .text-slate-900,
+    body.dark-mode .text-slate-800 {
+      color: #f1f5f9 !important;
+    }
+    body.dark-mode .text-slate-700,
+    body.dark-mode .text-slate-600,
+    body.dark-mode .text-slate-500 {
+      color: #94a3b8 !important;
+    }
+    body.dark-mode input,
+    body.dark-mode select {
+      background-color: #0f172a !important;
+      border-color: #475569 !important;
+      color: #f1f5f9 !important;
+    }
+    body.dark-mode .border-slate-200,
+    body.dark-mode .border-slate-100,
+    body.dark-mode .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #334155 !important;
+    }
+    body.dark-mode .tab-inactive {
+      background-color: #334155 !important;
+      color: #cbd5e1 !important;
+    }
+    body.dark-mode .bg-indigo-50\/70,
+    body.dark-mode .bg-indigo-50\/50,
+    body.dark-mode .bg-indigo-50 {
+      background-color: rgba(79, 70, 229, 0.18) !important;
+      border-color: rgba(99, 102, 241, 0.35) !important;
+    }
+    body.dark-mode .bg-amber-50\/70,
+    body.dark-mode .bg-amber-50 {
+      background-color: rgba(245, 158, 11, 0.16) !important;
+      border-color: rgba(245, 158, 11, 0.35) !important;
+    }
+    body.dark-mode .bg-emerald-50\/90,
+    body.dark-mode .bg-emerald-50\/70,
+    body.dark-mode .bg-emerald-50\/60,
+    body.dark-mode .bg-emerald-50 {
+      background-color: rgba(16, 185, 129, 0.16) !important;
+      border-color: rgba(16, 185, 129, 0.35) !important;
+    }
+    body.dark-mode .bg-rose-50 {
+      background-color: rgba(244, 63, 94, 0.16) !important;
+      border-color: rgba(244, 63, 94, 0.35) !important;
+    }
+    body.dark-mode #status-banner,
+    body.dark-mode #whatsapp-alert-bar,
+    body.dark-mode #whatsapp-alert-bar h3,
+    body.dark-mode #whatsapp-alert-bar p {
+      color: #f1f5f9 !important;
+    }
+    @media print {
+      header, #form-expense, #form-advance, #tab-expense, #tab-advance,
+      #whatsapp-alert-bar, #btn-print-slip, #search-expense, #filter-category,
+      #filter-member, [data-edit-expense], [data-del-expense], [data-edit-advance],
+      [data-del-advance], [data-mark-paid], [data-del-settlement] {
+        display: none !important;
+      }
+      body { background: #ffffff !important; padding: 0 !important; }
+      main { max-width: 100% !important; padding: 0 !important; }
+      .lg\:col-span-5 > section:first-child { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="wallet" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-bold tracking-tight text-slate-900 leading-tight">RoomHisab</h1>
+          <p class="text-[11px] text-slate-500">Aditya • Dhirendra • Shivam</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <select id="month-filter" title="Filter by Month"
+          class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 focus:outline-none">
+          <option value="ALL">All Months</option>
+        </select>
+        <button id="btn-sync-modal" type="button"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition">
+          <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+          <span>Sync &amp; Share</span>
+        </button>
+        <button id="btn-install-pwa" type="button"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Install App</span>
+        </button>
+        <button id="btn-copy-summary" type="button"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">
+          <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Copy WhatsApp Hisab</span>
+        </button>
+        <button id="btn-edit-names" type="button"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          <i data-lucide="users" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Edit Names</span>
+        </button>
+        <button id="btn-dark-mode" type="button" title="Toggle Dark Mode"
+          class="inline-flex items-center justify-center p-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          <i id="dark-mode-icon" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-reset-modal" type="button"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">New Cycle</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 pt-5 space-y-5">
+    <!-- Budget Alert Banner (shown dynamically) -->
+    <div id="status-banner" class="rounded-2xl p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all">
+      <div class="flex items-start sm:items-center gap-3">
+        <div id="banner-icon-wrap" class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
+          <i id="banner-icon" data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h2 id="banner-title" class="text-sm font-bold"></h2>
+          <p id="banner-desc" class="text-xs mt-0.5"></p>
+        </div>
+      </div>
+      <div class="text-left sm:text-right shrink-0">
+        <span class="text-[11px] uppercase tracking-wider font-semibold opacity-75 block">Pool Status</span>
+        <span id="banner-amount" class="text-xl font-extrabold"></span>
+      </div>
+    </div>
+
+    <!-- WhatsApp Low Advance Alert Bar -->
+    <div id="whatsapp-alert-bar" class="hidden rounded-2xl p-4 border border-emerald-200 bg-emerald-50/90 text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start sm:items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+          <i data-lucide="message-circle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="wa-bar-title" class="text-sm font-bold text-emerald-950">Advance ₹200 se kam ho gaya!</h3>
+          <p id="wa-bar-desc" class="text-xs text-emerald-800 mt-0.5">Roommates ko WhatsApp par reminder bhejein taaki naya advance pool ho sake.</p>
+        </div>
+      </div>
+      <div id="wa-bar-actions" class="flex flex-wrap items-center gap-2 shrink-0">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+
+    <!-- Top KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500">Total Advance Pool</span>
+          <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <i data-lucide="piggy-bank" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <p id="kpi-advance" class="text-2xl font-bold text-slate-900 mt-1.5">₹0</p>
+        <p class="text-xs text-slate-500 mt-1">Tino ne milake advance diya</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500">Total Kharch (Spent)</span>
+          <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <p id="kpi-spent" class="text-2xl font-bold text-slate-900 mt-1.5">₹0</p>
+        <p id="kpi-spent-sub" class="text-xs text-slate-500 mt-1">0 items logged</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500">Per Person Fair Share</span>
+          <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="divide" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <p id="kpi-avg" class="text-2xl font-bold text-slate-900 mt-1.5">₹0</p>
+        <p class="text-xs text-slate-500 mt-1">Average kharch per roommate</p>
+      </div>
+    </section>
+
+    <!-- Main Grid: Left Forms & Settlement, Right Logs & Chart -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Left Column (5 cols) -->
+      <div class="lg:col-span-5 space-y-5">
+        <!-- Quick Add Card with Tabs -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-3 bg-slate-50 border-b border-slate-200 flex gap-2">
+            <button id="tab-expense" type="button" class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition tab-active flex items-center justify-center gap-1.5">
+              <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
+              Add Kharch (Expense)
+            </button>
+            <button id="tab-advance" type="button" class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition tab-inactive flex items-center justify-center gap-1.5">
+              <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+              Add Advance
+            </button>
+          </div>
+
+          <!-- Expense Form -->
+          <form id="form-expense" class="p-4 space-y-3.5">
+            <div>
+              <label for="exp-title" class="block text-xs font-semibold text-slate-700 mb-1">Saman / Item Name</label>
+              <input id="exp-title" type="text" required placeholder="e.g., Sabzi, Rashan, Dudh, Gas"
+                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <div id="quick-presets" class="flex flex-wrap gap-1.5 mt-2">
+                <button type="button" data-preset="Dudh" data-cat="Dudh & Nashta" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 transition">+ Dudh</button>
+                <button type="button" data-preset="Sabzi" data-cat="Rashan & Sabzi" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 transition">+ Sabzi</button>
+                <button type="button" data-preset="Rashan" data-cat="Rashan & Sabzi" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 transition">+ Rashan</button>
+                <button type="button" data-preset="Gas Cylinder" data-cat="Gas & Bijli" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 transition">+ Gas</button>
+                <button type="button" data-preset="Bijli / WiFi" data-cat="Gas & Bijli" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 transition">+ Bijli/WiFi</button>
+                <button type="button" id="btn-recurring-modal" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-800 transition">⚡ Fixed Bills</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="exp-amount" class="block text-xs font-semibold text-slate-700 mb-1">Amount (₹)</label>
+                <input id="exp-amount" type="number" min="1" step="any" required placeholder="e.g., 450"
+                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="exp-category" class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+                <select id="exp-category"
+                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="Rashan & Sabzi">Rashan &amp; Sabzi</option>
+                  <option value="Dudh & Nashta">Dudh &amp; Nashta</option>
+                  <option value="Gas & Bijli">Gas &amp; Bijli</option>
+                  <option value="Room Saman">Room Saman</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="exp-datetime" class="block text-xs font-semibold text-slate-700 mb-1">Kab Kharch Hua? (Date &amp; Time)</label>
+              <input id="exp-datetime" type="datetime-local" required
+                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+
+            <div>
+              <label for="exp-paid-by" class="block text-xs font-semibold text-slate-700 mb-1">Paise Kaha Se Diye? (Paid From)</label>
+              <select id="exp-paid-by"
+                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <!-- Populated dynamically -->
+              </select>
+              <div id="quick-payers" class="flex flex-wrap gap-1.5 mt-2">
+                <!-- Populated dynamically -->
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">1-tap mein choose karein: Common Pool se diya ya aapne (Aditya) jeb se.</p>
+            </div>
+
+            <div>
+              <span class="block text-xs font-semibold text-slate-700 mb-1.5">Split Between (Kis-kis ka hissa?)</span>
+              <div id="exp-split-container" class="grid grid-cols-3 gap-2">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <button type="submit"
+              class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              Save Kharch
+            </button>
+          </form>
+
+          <!-- Advance Form (hidden by default) -->
+          <form id="form-advance" class="p-4 space-y-3.5 hidden">
+            <div>
+              <label for="adv-member" class="block text-xs font-semibold text-slate-700 mb-1">Kisne Advance Diya?</label>
+              <select id="adv-member"
+                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+
+            <div>
+              <label for="adv-amount" class="block text-xs font-semibold text-slate-700 mb-1">Advance Amount (₹)</label>
+              <input id="adv-amount" type="number" min="1" step="any" required placeholder="e.g., 1500"
+                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+
+            <div>
+              <label for="adv-datetime" class="block text-xs font-semibold text-slate-700 mb-1">Kab Advance Mila? (Date &amp; Time)</label>
+              <input id="adv-datetime" type="datetime-local" required
+                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+
+            <div>
+              <label for="adv-note" class="block text-xs font-semibold text-slate-700 mb-1">Note (Optional)</label>
+              <input id="adv-note" type="text" placeholder="e.g., Month start pool, Cash"
+                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+
+            <button type="submit"
+              class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+              <i data-lucide="check-circle" class="w-4 h-4"></i>
+              Add Advance to Pool
+            </button>
+          </form>
+        </section>
+
+        <!-- Final Settlement Card -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Final Hisab (Settlement)</h2>
+              <p class="text-xs text-slate-500">Kaun kisko kitna dega — exact calculation</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700">Auto-Calculated</span>
+          </div>
+
+          <!-- Per-member summary cards -->
+          <div id="member-summary-list" class="space-y-2.5">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Exact Transfers -->
+          <div class="pt-3 border-t border-slate-100">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Settlement Steps</h3>
+            <div id="settlement-steps" class="space-y-2">
+              <!-- Populated dynamically -->
+            </div>
+            <div id="settled-history" class="mt-3 space-y-1.5 hidden">
+              <h4 class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Paid / Settled</h4>
+              <div id="settled-list" class="space-y-1.5"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column (7 cols) -->
+      <div class="lg:col-span-7 space-y-5">
+        <!-- Month-End Summary Card -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Month-End Report (<span id="month-report-title">All Months</span>)</h2>
+              <p class="text-xs text-slate-500">Is mahine ka poora kharch, top category aur saving status</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-print-slip" type="button"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-white hover:bg-slate-900 transition">
+                <i data-lucide="printer" class="w-3 h-3"></i>
+                <span>Print / PDF Slip</span>
+              </button>
+              <span id="sync-status-pill" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Saved on Device</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-100">
+              <span class="text-[11px] font-medium text-indigo-700 block">Month Advance</span>
+              <span id="mrep-adv" class="text-base font-bold text-slate-900">₹0</span>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-100">
+              <span class="text-[11px] font-medium text-amber-700 block">Month Kharch</span>
+              <span id="mrep-spent" class="text-base font-bold text-slate-900">₹0</span>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-100">
+              <span class="text-[11px] font-medium text-emerald-700 block">Top Category</span>
+              <span id="mrep-top-cat" class="text-xs font-bold text-slate-900 block mt-1 leading-snug">-</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-[11px] font-medium text-slate-600 block">Month Balance</span>
+              <span id="mrep-net" class="text-base font-bold text-slate-900">₹0</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Category Breakdown Chart -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Kharch Breakdown</h2>
+              <p class="text-xs text-slate-500">Advance Pool vs Category Spending</p>
+            </div>
+            <div id="budget-meter-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full"></div>
+          </div>
+          <!-- Progress bar -->
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-4">
+            <div id="budget-progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="relative h-56">
+            <canvas id="expenseChart"></canvas>
+          </div>
+        </section>
+
+        <!-- History Tabs: Expenses vs Advances -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex gap-2">
+              <button id="view-expenses-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold tab-active transition">
+                Kharch List (<span id="count-expenses">0</span>)
+              </button>
+              <button id="view-advances-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold tab-inactive transition">
+                Advance List (<span id="count-advances">0</span>)
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="search-expense" type="search" placeholder="Search saman..."
+                class="w-28 sm:w-36 px-2.5 py-1.5 rounded-lg text-xs border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <select id="filter-member" class="px-2.5 py-1.5 rounded-lg text-xs border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none">
+                <option value="ALL">All Payers</option>
+              </select>
+              <select id="filter-category" class="px-2.5 py-1.5 rounded-lg text-xs border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none">
+              <option value="ALL">All Categories</option>
+              <option value="Rashan & Sabzi">Rashan &amp; Sabzi</option>
+              <option value="Dudh & Nashta">Dudh &amp; Nashta</option>
+              <option value="Gas & Bijli">Gas &amp; Bijli</option>
+              <option value="Room Saman">Room Saman</option>
+              <option value="Other">Other</option>
+            </select>
+            </div>
+          </div>
+
+          <div id="expenses-list" class="divide-y divide-slate-100 max-h-[420px] overflow-y-auto">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div id="advances-list" class="divide-y divide-slate-100 max-h-[420px] overflow-y-auto hidden">
+            <!-- Populated dynamically -->
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-4 mt-8 pt-4 border-t border-slate-200 text-center text-xs text-slate-500">
+    Developed by <strong class="text-slate-700">Aditya Gulshan</strong> &bull; RoomHisab
+  </footer>
+
+  <!-- Edit Names & WhatsApp Modal -->
+  <div id="modal-names" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Roommates &amp; WhatsApp Alert Settings</h3>
+        <button id="close-names-modal" type="button" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-names" class="space-y-3">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="name-0" class="block text-xs font-semibold text-slate-600 mb-1">Roommate 1</label>
+            <input id="name-0" type="text" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="phone-0" class="block text-xs font-semibold text-slate-600 mb-1">WhatsApp (Optional)</label>
+            <input id="phone-0" type="tel" placeholder="919876543210" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="name-1" class="block text-xs font-semibold text-slate-600 mb-1">Roommate 2</label>
+            <input id="name-1" type="text" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="phone-1" class="block text-xs font-semibold text-slate-600 mb-1">WhatsApp (Optional)</label>
+            <input id="phone-1" type="tel" placeholder="919876543210" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="name-2" class="block text-xs font-semibold text-slate-600 mb-1">Roommate 3</label>
+            <input id="name-2" type="text" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="phone-2" class="block text-xs font-semibold text-slate-600 mb-1">WhatsApp (Optional)</label>
+            <input id="phone-2" type="tel" placeholder="919876543210" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label for="alert-threshold" class="block text-xs font-semibold text-slate-600 mb-1">Low Advance Alert Limit (₹)</label>
+          <input id="alert-threshold" type="number" min="0" step="10" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          <p class="text-[11px] text-slate-500 mt-1">Isse kam advance bachne par WhatsApp alert trigger hoga (Default: ₹200).</p>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" id="cancel-names-modal" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Cancel</button>
+          <button type="submit" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">Save Names</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Low Advance Auto-Popup WhatsApp Modal -->
+  <div id="modal-low-alert" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+            <i data-lucide="bell-ring" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Advance Alert!</h3>
+            <p id="low-modal-subtitle" class="text-xs text-slate-600 mt-0.5"></p>
+          </div>
+        </div>
+        <button id="close-low-modal" type="button" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+        <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">WhatsApp Message Preview</p>
+        <p id="low-modal-preview" class="text-xs text-slate-800 whitespace-pre-line"></p>
+      </div>
+      <div id="low-modal-actions" class="flex flex-wrap gap-2">
+        <!-- Populated dynamically -->
+      </div>
+      <button type="button" id="dismiss-low-modal" class="w-full py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Baad Mein</button>
+    </div>
+  </div>
+
+  <!-- Reset Cycle Modal -->
+  <div id="modal-reset" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Naya Hisab Shuru Karein?</h3>
+          <p class="text-xs text-slate-500">Saare purane advance aur kharch clear ho jayenge.</p>
+        </div>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" id="cancel-reset-modal" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Cancel</button>
+        <button type="button" id="confirm-reset-btn" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700">Clear All &amp; Start Fresh</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sync & Share Modal -->
+  <div id="modal-sync" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Roommates Sync &amp; Publish</h3>
+          <p class="text-xs text-slate-500">Teeno roommates ke phone par ek jaisa data dikhane ke liye</p>
+        </div>
+        <button id="close-sync-modal" type="button" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Method 1: Live Cloud Sync -->
+      <div class="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-200 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-indigo-950">1. Live Cloud Sync (Auto-Update)</span>
+          <span id="cloud-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">Not Connected</span>
+        </div>
+        <p class="text-[11px] text-indigo-900">Apna free Firebase Realtime Database JSON URL daalein (e.g. <code>https://your-app.firebaseio.com/room.json</code>) aur teeno roommates ke browser mein same URL save karein.</p>
+        <input id="sync-url-input" type="url" placeholder="https://your-db-default-rtdb.firebaseio.com/roomhisab.json"
+          class="w-full px-3 py-2 text-xs rounded-xl border border-indigo-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <div class="flex gap-2">
+          <button id="btn-save-sync-url" type="button" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">Save &amp; Sync Now</button>
+          <button id="btn-pull-sync" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-100">Refresh Data</button>
+        </div>
+      </div>
+
+      <!-- Method 2: Instant Share Link -->
+      <div class="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-2">
+        <span class="text-xs font-bold text-emerald-950 block">2. Instant Share Link (Bina Server)</span>
+        <p class="text-[11px] text-emerald-900">Current data ke saath ek link copy karein aur roommates ko WhatsApp par bhejein — link kholte hi unke phone mein yahi data load ho jayega.</p>
+        <button id="btn-copy-share-link" type="button" class="w-full py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700">Copy Live Data Link</button>
+      </div>
+
+      <!-- Method 3: JSON Backup / Restore & CSV Export -->
+      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+        <span class="text-xs font-bold text-slate-800 block">3. Backup / Restore &amp; Excel CSV</span>
+        <div class="grid grid-cols-3 gap-2">
+          <button id="btn-export-csv" type="button" class="py-2 rounded-xl text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800">Export CSV</button>
+          <button id="btn-export-json" type="button" class="py-2 rounded-xl text-xs font-semibold bg-slate-800 text-white hover:bg-slate-900">Download Backup</button>
+          <label class="py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 text-center cursor-pointer">
+            Restore
+            <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PWA Install Modal -->
+  <div id="modal-pwa" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Phone App (PWA) Install Karein</h3>
+        <button id="close-pwa-modal" type="button" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-600">Jab aap is website ko HTTPS (GitHub Pages, Netlify, ya Vercel) par publish karenge, toh yeh phone mein app ki tarah install ho jayegi:</p>
+      <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
+        <li><strong>Android (Chrome):</strong> Menu (⋮) &rarr; <em>Add to Home screen / Install app</em></li>
+        <li><strong>iPhone (Safari):</strong> Share button &rarr; <em>Add to Home Screen</em></li>
+      </ul>
+      <button id="close-pwa-btn" type="button" class="w-full py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">Samajh Gaya</button>
+    </div>
+  </div>
+
+  <!-- Edit Entry Modal -->
+  <div id="modal-edit-entry" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="edit-modal-title" class="text-base font-bold text-slate-900">Edit Entry</h3>
+        <button id="close-edit-modal" type="button" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-edit-entry" class="space-y-3">
+        <input id="edit-entry-id" type="hidden" />
+        <input id="edit-entry-type" type="hidden" />
+        <div>
+          <label for="edit-entry-label" id="edit-label-text" class="block text-xs font-semibold text-slate-600 mb-1">Item / Note</label>
+          <input id="edit-entry-label" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+        </div>
+        <div>
+          <label for="edit-entry-amount" class="block text-xs font-semibold text-slate-600 mb-1">Amount (₹)</label>
+          <input id="edit-entry-amount" type="number" min="1" step="any" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+        </div>
+        <div>
+          <label for="edit-entry-datetime" class="block text-xs font-semibold text-slate-600 mb-1">Date &amp; Time</label>
+          <input id="edit-entry-datetime" type="datetime-local" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" id="cancel-edit-modal" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Cancel</button>
+          <button type="submit" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Recurring Fixed Bills Modal -->
+  <div id="modal-recurring" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Monthly Fixed Bills (Recurring)</h3>
+          <p class="text-xs text-slate-500">Room Rent, WiFi, Maid jaise fixed kharch 1-click mein add karein</p>
+        </div>
+        <button id="close-recurring-modal" type="button" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="recurring-list" class="space-y-2">
+        <!-- Populated dynamically -->
+      </div>
+
+      <button id="btn-add-all-recurring" type="button"
+        class="w-full py-2.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition">
+        + Add All Fixed Bills to Current Month
+      </button>
+
+      <form id="form-add-recurring" class="pt-3 border-t border-slate-200 space-y-2.5">
+        <p class="text-xs font-bold text-slate-700">Naya Fixed Bill Save Karein</p>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="rec-title" type="text" required placeholder="e.g., Room Rent"
+            class="px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="rec-amount" type="number" min="1" step="any" required placeholder="Amount (₹)"
+            class="px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="flex gap-2">
+          <select id="rec-category" class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:outline-none">
+            <option value="Room Saman">Room Saman</option>
+            <option value="Gas & Bijli">Gas &amp; Bijli</option>
+            <option value="Rashan & Sabzi">Rashan &amp; Sabzi</option>
+            <option value="Dudh & Nashta">Dudh &amp; Nashta</option>
+            <option value="Other">Other</option>
+          </select>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700">Save Bill</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    const STORAGE_KEY = 'room_hisab_v1';
+
+    const DEFAULT_STATE = {
+      lowAlertThreshold: 200,
+      syncUrl: '',
+      selectedMonth: 'ALL',
+      members: [
+        { id: 'm0', name: 'Aditya', phone: '' },
+        { id: 'm1', name: 'Dhirendra', phone: '' },
+        { id: 'm2', name: 'Shivam', phone: '' }
+      ],
+      advances: [
+        { id: 'a1', memberId: 'm0', amount: 1500, note: 'Month start advance', isoDate: '2026-12-10T09:30', date: '10 Dec 2026, 09:30 AM' },
+        { id: 'a2', memberId: 'm1', amount: 1500, note: 'Month start advance', isoDate: '2026-12-10T10:15', date: '10 Dec 2026, 10:15 AM' },
+        { id: 'a3', memberId: 'm2', amount: 1000, note: 'Initial advance', isoDate: '2026-12-10T11:00', date: '10 Dec 2026, 11:00 AM' }
+      ],
+      expenses: [
+        { id: 'e1', title: 'Rashan (Atta, Dal, Chawal, Oil)', amount: 2250, category: 'Rashan & Sabzi', paidBy: 'POOL', splitAmong: ['m0', 'm1', 'm2'], isoDate: '2026-12-11T18:20', date: '11 Dec 2026, 06:20 PM' },
+        { id: 'e2', title: 'Gas Cylinder Refill', amount: 950, category: 'Gas & Bijli', paidBy: 'POOL', splitAmong: ['m0', 'm1', 'm2'], isoDate: '2026-12-12T12:10', date: '12 Dec 2026, 12:10 PM' },
+        { id: 'e3', title: 'Sabzi & Dudh (Weekly)', amount: 1100, category: 'Dudh & Nashta', paidBy: 'm0', splitAmong: ['m0', 'm1', 'm2'], isoDate: '2026-12-13T08:45', date: '13 Dec 2026, 08:45 AM' },
+        { id: 'e4', title: 'Bartan & Cleaning Saman', amount: 450, category: 'Room Saman', paidBy: 'm1', splitAmong: ['m0', 'm1', 'm2'], isoDate: '2026-12-14T19:00', date: '14 Dec 2026, 07:00 PM' }
+      ],
+      settlements: [],
+      recurringBills: [
+        { id: 'r1', title: 'Room Rent', amount: 7500, category: 'Room Saman' },
+        { id: 'r2', title: 'WiFi Bill', amount: 600, category: 'Gas & Bijli' }
+      ]
+    };
+
+    let state = loadState();
+    let chartInstance = null;
+    let activeEntryTab = 'expense';
+    let activeLogTab = 'expenses';
+    let deferredPrompt = null;
+
+    function initPWA() {
+      try {
+        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#4f46e5"/><text x="96" y="122" font-size="92" font-family="Arial,sans-serif" font-weight="bold" text-anchor="middle" fill="#ffffff">₹</text></svg>`;
+        const iconUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgIcon)));
+        const manifest = {
+          name: 'RoomHisab — 3-Roommate Tracker',
+          short_name: 'RoomHisab',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#f8fafc',
+          theme_color: '#4f46e5',
+          icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml' }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.getElementById('pwa-manifest');
+        if (link) link.href = URL.createObjectURL(blob);
+      } catch (e) {}
+    }
+
+    function encodeDataForHash(obj) {
+      return btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
+    }
+
+    function decodeDataFromHash(str) {
+      return JSON.parse(decodeURIComponent(escape(atob(str))));
+    }
+
+    function loadState() {
+      try {
+        if (window.location.hash && window.location.hash.startsWith('#data=')) {
+          const encoded = window.location.hash.slice(6);
+          const imported = decodeDataFromHash(encoded);
+          if (imported && Array.isArray(imported.members) && imported.members.length === 3) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(imported));
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+            return imported;
+          }
+        }
+      } catch (e) {}
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.members) && parsed.members.length === 3) {
+            if (typeof parsed.lowAlertThreshold !== 'number') parsed.lowAlertThreshold = 200;
+            if (typeof parsed.syncUrl !== 'string') parsed.syncUrl = '';
+            if (typeof parsed.selectedMonth !== 'string') parsed.selectedMonth = 'ALL';
+            if (!Array.isArray(parsed.settlements)) parsed.settlements = [];
+            if (!Array.isArray(parsed.recurringBills)) {
+              parsed.recurringBills = JSON.parse(JSON.stringify(DEFAULT_STATE.recurringBills));
+            } else {
+              const r1 = parsed.recurringBills.find(b => b.id === 'r1' && b.title === 'Room Rent' && Number(b.amount) === 9000);
+              if (r1) r1.amount = 7500;
+            }
+            parsed.members = parsed.members.map(m => ({ phone: '', ...m }));
+            if (parsed.members[0].name === 'Rahul' && parsed.members[1].name === 'Aman' && parsed.members[2].name === 'Rohit') {
+              parsed.members[0].name = 'Aditya';
+              parsed.members[1].name = 'Dhirendra';
+              parsed.members[2].name = 'Shivam';
+            }
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      const fresh = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh)); } catch (e) {}
+      return fresh;
+    }
+
+    function saveState(skipCloud) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      if (!skipCloud && state.syncUrl) {
+        pushToCloud();
+      }
+    }
+
+    async function pushToCloud() {
+      if (!state.syncUrl) return;
+      const pill = document.getElementById('sync-status-pill');
+      try {
+        if (pill) pill.textContent = 'Syncing...';
+        const res = await fetch(state.syncUrl, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state)
+        });
+        if (res.ok && pill) {
+          pill.textContent = 'Cloud Synced';
+          pill.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700';
+        }
+      } catch (e) {
+        if (pill) {
+          pill.textContent = 'Saved Locally (Sync Error)';
+          pill.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700';
+        }
+      }
+    }
+
+    async function pullFromCloud(showMsg) {
+      if (!state.syncUrl) return;
+      const pill = document.getElementById('sync-status-pill');
+      try {
+        const res = await fetch(state.syncUrl);
+        if (!res.ok) throw new Error('Fetch failed');
+        const data = await res.json();
+        if (data && Array.isArray(data.members) && data.members.length === 3) {
+          const url = state.syncUrl;
+          state = data;
+          state.syncUrl = url;
+          saveState(true);
+          renderAll();
+          if (pill) {
+            pill.textContent = 'Cloud Synced';
+            pill.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700';
+          }
+          if (showMsg) showToast('Cloud se latest data aa gaya!');
+        }
+      } catch (e) {
+        if (showMsg) showToast('Cloud sync failed — URL check karein');
+      }
+    }
+
+    function nowDateTimeInput() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function formatDateTimeLabel(isoStr) {
+      if (!isoStr) return todayLabel();
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return isoStr;
+      return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) +
+        ', ' + d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function getMonthKey(item) {
+      if (item.isoDate && item.isoDate.length >= 7) return item.isoDate.slice(0, 7);
+      return '2026-12';
+    }
+
+    function formatMonthLabel(ym) {
+      if (ym === 'ALL') return 'All Months';
+      const [y, m] = ym.split('-').map(Number);
+      const d = new Date(y, (m || 1) - 1, 1);
+      return d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+    }
+
+    function formatINR(num) {
+      const n = Math.round(num * 100) / 100;
+      const isNeg = n < 0;
+      const abs = Math.abs(n);
+      const formatted = abs.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+      return (isNeg ? '-₹' : '₹') + formatted;
+    }
+
+    function todayLabel() {
+      const d = new Date();
+      return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    function getFilteredData() {
+      const monthSel = document.getElementById('month-filter')?.value || 'ALL';
+      const advances = monthSel === 'ALL' ? state.advances : state.advances.filter(a => getMonthKey(a) === monthSel);
+      const expenses = monthSel === 'ALL' ? state.expenses : state.expenses.filter(e => getMonthKey(e) === monthSel);
+      return { monthSel, advances, expenses };
+    }
+
+    function calculateSettlement() {
+      const { advances, expenses } = getFilteredData();
+      const totalAdvance = advances.reduce((s, a) => s + Number(a.amount || 0), 0);
+      const totalSpent = expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const poolSpent = expenses
+        .filter(e => e.paidBy === 'POOL')
+        .reduce((s, e) => s + Number(e.amount || 0), 0);
+      const pocketSpent = totalSpent - poolSpent;
+
+      const memberStats = {};
+      state.members.forEach(m => {
+        memberStats[m.id] = {
+          id: m.id,
+          name: m.name,
+          advanceGiven: 0,
+          pocketPaid: 0,
+          fairShare: 0,
+          totalContributed: 0,
+          net: 0
+        };
+      });
+
+      advances.forEach(a => {
+        if (memberStats[a.memberId]) {
+          memberStats[a.memberId].advanceGiven += Number(a.amount || 0);
+        }
+      });
+
+      expenses.forEach(e => {
+        const amt = Number(e.amount || 0);
+        if (e.paidBy !== 'POOL' && memberStats[e.paidBy]) {
+          memberStats[e.paidBy].pocketPaid += amt;
+        }
+        const splitIds = (e.splitAmong && e.splitAmong.length > 0)
+          ? e.splitAmong.filter(id => memberStats[id])
+          : state.members.map(m => m.id);
+        const share = splitIds.length > 0 ? amt / splitIds.length : 0;
+        splitIds.forEach(id => {
+          memberStats[id].fairShare += share;
+        });
+      });
+
+      Object.values(memberStats).forEach(ms => {
+        ms.totalContributed = ms.advanceGiven + ms.pocketPaid;
+        ms.net = ms.totalContributed - ms.fairShare;
+      });
+
+      const monthSel = document.getElementById('month-filter')?.value || 'ALL';
+      const activeSettlements = (state.settlements || []).filter(s => monthSel === 'ALL' || getMonthKey(s) === monthSel);
+      let poolSettledOut = 0;
+      activeSettlements.forEach(s => {
+        const amt = Number(s.amount || 0);
+        if (s.fromId === 'POOL') {
+          poolSettledOut += amt;
+        } else if (memberStats[s.fromId]) {
+          memberStats[s.fromId].net += amt;
+        }
+        if (s.toId === 'POOL') {
+          poolSettledOut -= amt;
+        } else if (memberStats[s.toId]) {
+          memberStats[s.toId].net -= amt;
+        }
+      });
+
+      const poolBalance = totalAdvance - totalSpent;
+      const poolCashRemaining = totalAdvance - poolSpent - poolSettledOut;
+
+      const creditors = [];
+      const debtors = [];
+      Object.values(memberStats).forEach(ms => {
+        const rounded = Math.round(ms.net * 100) / 100;
+        if (rounded > 0.5) creditors.push({ id: ms.id, name: ms.name, amount: rounded });
+        else if (rounded < -0.5) debtors.push({ id: ms.id, name: ms.name, amount: Math.abs(rounded) });
+      });
+
+      creditors.sort((a, b) => b.amount - a.amount);
+      debtors.sort((a, b) => b.amount - a.amount);
+
+      const transfers = [];
+      let cashInPool = Math.max(0, Math.round(poolCashRemaining * 100) / 100);
+      if (cashInPool > 0.5) {
+        creditors.forEach(c => {
+          if (cashInPool > 0.5 && c.amount > 0.5) {
+            const take = Math.min(c.amount, cashInPool);
+            transfers.push({
+              fromId: 'POOL',
+              toId: c.id,
+              from: 'Common Pool Cash',
+              to: c.name,
+              amount: take,
+              isPool: true
+            });
+            c.amount -= take;
+            cashInPool -= take;
+          }
+        });
+      }
+
+      let i = 0, j = 0;
+      while (i < debtors.length && j < creditors.length) {
+        const d = debtors[i];
+        const c = creditors[j];
+        if (d.amount <= 0.5) { i++; continue; }
+        if (c.amount <= 0.5) { j++; continue; }
+        const amt = Math.min(d.amount, c.amount);
+        transfers.push({
+          fromId: d.id,
+          toId: c.id,
+          from: d.name,
+          to: c.name,
+          amount: amt,
+          isPool: false
+        });
+        d.amount -= amt;
+        c.amount -= amt;
+        if (d.amount <= 0.5) i++;
+        if (c.amount <= 0.5) j++;
+      }
+
+      while (i < debtors.length) {
+        const d = debtors[i];
+        if (d.amount > 0.5) {
+          transfers.push({
+            fromId: d.id,
+            toId: 'POOL',
+            from: d.name,
+            to: 'Common Pool (Deficit)',
+            amount: d.amount,
+            isPool: true
+          });
+        }
+        i++;
+      }
+
+      return {
+        totalAdvance,
+        totalSpent,
+        poolSpent,
+        pocketSpent,
+        poolBalance,
+        poolCashRemaining,
+        memberStats,
+        transfers,
+        activeSettlements
+      };
+    }
+
+    let userPinnedPayer = false;
+
+    function autoSelectDefaultPayer(calc) {
+      if (userPinnedPayer) return;
+      const paidBy = document.getElementById('exp-paid-by');
+      if (!paidBy) return;
+      if (calc.totalAdvance > 0 && calc.poolCashRemaining <= 0) {
+        paidBy.value = 'm0';
+      } else {
+        paidBy.value = 'POOL';
+      }
+      renderQuickPayerChips();
+    }
+
+    function renderQuickPayerChips() {
+      const paidBy = document.getElementById('exp-paid-by');
+      const quickPayers = document.getElementById('quick-payers');
+      if (!quickPayers || !paidBy) return;
+      const cur = paidBy.value || 'POOL';
+      const btnCls = (val) => val === cur
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white transition'
+        : 'px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 hover:bg-indigo-50 text-slate-700 transition';
+      quickPayers.innerHTML = `<button type="button" data-quick-payer="POOL" class="${btnCls('POOL')}">Pool</button>` +
+        state.members.map((m, idx) => `<button type="button" data-quick-payer="${m.id}" class="${btnCls(m.id)}">${escapeHtml(m.name)}${idx === 0 ? ' (You)' : ''}</button>`).join('');
+    }
+
+    function renderSelectors() {
+      const paidBy = document.getElementById('exp-paid-by');
+      const currentPaidBy = paidBy.value || 'POOL';
+      paidBy.innerHTML = `<option value="POOL">Common Advance Pool</option>` +
+        state.members.map((m, idx) => `<option value="${m.id}">${escapeHtml(m.name)}${idx === 0 ? ' (You / Jeb Se)' : ' (Apni Jeb Se)'}</option>`).join('');
+      if ([...paidBy.options].some(o => o.value === currentPaidBy)) {
+        paidBy.value = currentPaidBy;
+      }
+
+      const quickPayers = document.getElementById('quick-payers');
+      if (quickPayers) {
+        const cur = paidBy.value || 'POOL';
+        const btnCls = (val) => val === cur
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white transition'
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 hover:bg-indigo-50 text-slate-700 transition';
+        quickPayers.innerHTML = `<button type="button" data-quick-payer="POOL" class="${btnCls('POOL')}">Pool</button>` +
+          state.members.map((m, idx) => `<button type="button" data-quick-payer="${m.id}" class="${btnCls(m.id)}">${escapeHtml(m.name)}${idx === 0 ? ' (You)' : ''}</button>`).join('');
+      }
+
+      const advMember = document.getElementById('adv-member');
+      const currentAdv = advMember.value || state.members[0].id;
+      advMember.innerHTML = state.members.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
+      if ([...advMember.options].some(o => o.value === currentAdv)) {
+        advMember.value = currentAdv;
+      }
+
+      const filterMember = document.getElementById('filter-member');
+      if (filterMember) {
+        const prevM = filterMember.value || 'ALL';
+        filterMember.innerHTML = `<option value="ALL">All Payers</option><option value="POOL">Common Pool</option>` +
+          state.members.map(m => `<option value="${m.id}">${escapeHtml(m.name)} (Jeb Se)</option>`).join('');
+        if ([...filterMember.options].some(o => o.value === prevM)) filterMember.value = prevM;
+      }
+
+      const splitContainer = document.getElementById('exp-split-container');
+      splitContainer.innerHTML = state.members.map(m => `
+        <label class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer hover:bg-indigo-50/50 text-xs font-medium text-slate-700">
+          <input type="checkbox" name="split-member" value="${m.id}" checked class="rounded text-indigo-600 focus:ring-indigo-500" />
+          <span class="truncate">${escapeHtml(m.name)}</span>
+        </label>
+      `).join('');
+    }
+
+    function buildLowAdvanceMessage(calc) {
+      const threshold = Number(state.lowAlertThreshold || 200);
+      const statusLine = calc.poolBalance < 0
+        ? `Room ka advance pool khatam ho gaya hai aur ${formatINR(Math.abs(calc.poolBalance))} EXTRA kharch ho chuka hai!`
+        : `Room ke advance pool mein sirf ${formatINR(calc.poolBalance)} bacha hai (₹${threshold} se kam)!`;
+      return [
+        `*RoomHisab Low Advance Alert*`,
+        statusLine,
+        `Total Advance: ${formatINR(calc.totalAdvance)} | Total Kharch: ${formatINR(calc.totalSpent)}`,
+        `Sab roommates jaldi naya advance daal dein.`
+      ].join('\n');
+    }
+
+    function buildWhatsAppUrl(phone, text) {
+      const clean = String(phone || '').replace(/[^0-9]/g, '');
+      const encoded = encodeURIComponent(text);
+      return clean ? `https://wa.me/${clean}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+    }
+
+    function renderWhatsAppAlert(calc) {
+      const bar = document.getElementById('whatsapp-alert-bar');
+      const threshold = Number(state.lowAlertThreshold || 200);
+      const isLow = calc.totalAdvance > 0 && calc.poolBalance < threshold;
+
+      if (!isLow) {
+        bar.classList.add('hidden');
+        return;
+      }
+
+      bar.classList.remove('hidden');
+      const titleEl = document.getElementById('wa-bar-title');
+      const descEl = document.getElementById('wa-bar-desc');
+      if (calc.poolBalance < 0) {
+        titleEl.textContent = `Advance Khatam! (${formatINR(Math.abs(calc.poolBalance))} Extra Kharch)`;
+      } else {
+        titleEl.textContent = `Advance ₹${threshold} se kam hai! (Sirf ${formatINR(calc.poolBalance)} Bacha)`;
+      }
+      descEl.textContent = 'Niche click karke roommates ko WhatsApp par turant reminder bhejein.';
+
+      const msg = buildLowAdvanceMessage(calc);
+      const actionsEl = document.getElementById('wa-bar-actions');
+      const savedMembers = state.members.filter(m => String(m.phone || '').replace(/[^0-9]/g, '').length >= 10);
+
+      let htmlBtns = `
+        <a href="${buildWhatsAppUrl('', msg)}" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
+          <i data-lucide="send" class="w-3.5 h-3.5"></i>
+          <span>WhatsApp Group</span>
+        </a>
+      `;
+      savedMembers.forEach(m => {
+        htmlBtns += `
+          <a href="${buildWhatsAppUrl(m.phone, msg)}" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 text-xs font-semibold transition">
+            <span>Msg ${escapeHtml(m.name)}</span>
+          </a>
+        `;
+      });
+      if (savedMembers.length === 0) {
+        htmlBtns += `
+          <button type="button" id="wa-add-numbers-btn"
+            class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 text-xs font-semibold transition">
+            <span>+ Numbers Add Karein</span>
+          </button>
+        `;
+      }
+      actionsEl.innerHTML = htmlBtns;
+      const addNumBtn = document.getElementById('wa-add-numbers-btn');
+      if (addNumBtn) {
+        addNumBtn.addEventListener('click', () => document.getElementById('btn-edit-names').click());
+      }
+    }
+
+    function openLowAlertModal(calc) {
+      const modal = document.getElementById('modal-low-alert');
+      const threshold = Number(state.lowAlertThreshold || 200);
+      const msg = buildLowAdvanceMessage(calc);
+      document.getElementById('low-modal-subtitle').textContent = calc.poolBalance < 0
+        ? `Advance pool khatam ho gaya (${formatINR(Math.abs(calc.poolBalance))} extra kharch).`
+        : `Remaining advance ₹${threshold} se kam (${formatINR(calc.poolBalance)}) ho gaya hai.`;
+      document.getElementById('low-modal-preview').textContent = msg;
+
+      const actionsEl = document.getElementById('low-modal-actions');
+      const savedMembers = state.members.filter(m => String(m.phone || '').replace(/[^0-9]/g, '').length >= 10);
+      let btns = `
+        <a href="${buildWhatsAppUrl('', msg)}" target="_blank" rel="noopener noreferrer"
+          class="flex-1 min-w-[140px] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+          <i data-lucide="message-circle" class="w-4 h-4"></i>
+          <span>WhatsApp Group Pe Bhejein</span>
+        </a>
+      `;
+      savedMembers.forEach(m => {
+        btns += `
+          <a href="${buildWhatsAppUrl(m.phone, msg)}" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100 text-xs font-semibold transition">
+            <span>${escapeHtml(m.name)}</span>
+          </a>
+        `;
+      });
+      actionsEl.innerHTML = btns;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderMonthOptions() {
+      const sel = document.getElementById('month-filter');
+      const prev = state.selectedMonth || sel.value || 'ALL';
+      const months = new Set();
+      state.advances.forEach(a => months.add(getMonthKey(a)));
+      state.expenses.forEach(e => months.add(getMonthKey(e)));
+      const sorted = [...months].sort().reverse();
+      sel.innerHTML = `<option value="ALL">All Months</option>` +
+        sorted.map(ym => `<option value="${ym}">${formatMonthLabel(ym)}</option>`).join('');
+      if ([...sel.options].some(o => o.value === prev)) {
+        sel.value = prev;
+      } else {
+        sel.value = 'ALL';
+        state.selectedMonth = 'ALL';
+      }
+    }
+
+    function renderMonthReport(calc, filtered) {
+      document.getElementById('month-report-title').textContent = formatMonthLabel(filtered.monthSel);
+      document.getElementById('mrep-adv').textContent = formatINR(calc.totalAdvance);
+      document.getElementById('mrep-spent').textContent = formatINR(calc.totalSpent);
+      const netEl = document.getElementById('mrep-net');
+      netEl.textContent = calc.poolBalance < 0 ? `${formatINR(Math.abs(calc.poolBalance))} Extra` : `${formatINR(calc.poolBalance)} Bacha`;
+      netEl.className = calc.poolBalance < 0 ? 'text-base font-bold text-rose-600' : 'text-base font-bold text-emerald-700';
+
+      const cats = {};
+      filtered.expenses.forEach(e => { cats[e.category] = (cats[e.category] || 0) + Number(e.amount || 0); });
+      const topEntry = Object.entries(cats).sort((a, b) => b[1] - a[1])[0];
+      document.getElementById('mrep-top-cat').textContent = topEntry ? `${topEntry[0]} (${formatINR(topEntry[1])})` : 'No Kharch';
+
+      const cloudBadge = document.getElementById('cloud-badge');
+      if (cloudBadge) {
+        if (state.syncUrl) {
+          cloudBadge.textContent = 'Connected';
+          cloudBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+        } else {
+          cloudBadge.textContent = 'Not Connected';
+          cloudBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700';
+        }
+      }
+    }
+
+    function renderAll() {
+      renderMonthOptions();
+      renderSelectors();
+      const filtered = getFilteredData();
+      const calc = calculateSettlement();
+      autoSelectDefaultPayer(calc);
+      renderWhatsAppAlert(calc);
+      renderMonthReport(calc, filtered);
+
+      document.getElementById('kpi-advance').textContent = formatINR(calc.totalAdvance);
+      document.getElementById('kpi-spent').textContent = formatINR(calc.totalSpent);
+      document.getElementById('kpi-spent-sub').textContent = `${filtered.expenses.length} item${filtered.expenses.length === 1 ? '' : 's'} logged`;
+      document.getElementById('kpi-avg').textContent = formatINR(calc.totalSpent / 3);
+
+      const banner = document.getElementById('status-banner');
+      const iconWrap = document.getElementById('banner-icon-wrap');
+      const title = document.getElementById('banner-title');
+      const desc = document.getElementById('banner-desc');
+      const amtEl = document.getElementById('banner-amount');
+
+      if (calc.totalAdvance === 0 && calc.totalSpent === 0) {
+        banner.className = 'rounded-2xl p-4 border bg-slate-100 border-slate-200 text-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        iconWrap.className = 'w-10 h-10 rounded-xl bg-slate-200 text-slate-700 flex items-center justify-center shrink-0';
+        title.textContent = 'Naya Cycle Ready Hai';
+        desc.textContent = 'Sabse pehle tino roommates ka advance add karein, phir kharch log karein.';
+        amtEl.textContent = '₹0';
+      } else if (calc.poolBalance < -0.5) {
+        banner.className = 'rounded-2xl p-4 border bg-rose-50 border-rose-200 text-rose-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        iconWrap.className = 'w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0';
+        title.textContent = 'Over-Budget! Advance se zyada kharch ho gaya';
+        desc.textContent = `Total advance ${formatINR(calc.totalAdvance)} tha, lekin kharch ${formatINR(calc.totalSpent)} ho gaya. Niche settlement steps dekhein.`;
+        amtEl.textContent = `${formatINR(Math.abs(calc.poolBalance))} Extra`;
+      } else if (calc.poolBalance > 0.5) {
+        banner.className = 'rounded-2xl p-4 border bg-emerald-50 border-emerald-200 text-emerald-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        iconWrap.className = 'w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0';
+        title.textContent = 'Budget ke Andar Hai (Surplus Remaining)';
+        desc.textContent = `Total advance ${formatINR(calc.totalAdvance)} mein se ${formatINR(calc.totalSpent)} kharch hua hai.`;
+        amtEl.textContent = `${formatINR(calc.poolBalance)} Bacha`;
+      } else {
+        banner.className = 'rounded-2xl p-4 border bg-indigo-50 border-indigo-200 text-indigo-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        iconWrap.className = 'w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0';
+        title.textContent = 'Exact Match! Pool aur Kharch Barabar Hai';
+        desc.textContent = 'Advance aur total kharch bilkul barabar hai.';
+        amtEl.textContent = '₹0';
+      }
+
+      const pct = calc.totalAdvance > 0 ? Math.min(100, Math.round((calc.totalSpent / calc.totalAdvance) * 100)) : (calc.totalSpent > 0 ? 100 : 0);
+      const rawPct = calc.totalAdvance > 0 ? Math.round((calc.totalSpent / calc.totalAdvance) * 100) : (calc.totalSpent > 0 ? 100 : 0);
+      const bar = document.getElementById('budget-progress-bar');
+      const meterBadge = document.getElementById('budget-meter-badge');
+      bar.style.width = pct + '%';
+      if (rawPct > 100) {
+        bar.className = 'h-full rounded-full transition-all duration-300 bg-rose-500';
+        meterBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700';
+        meterBadge.textContent = `${rawPct}% of Advance Used`;
+      } else if (rawPct >= 85) {
+        bar.className = 'h-full rounded-full transition-all duration-300 bg-amber-500';
+        meterBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700';
+        meterBadge.textContent = `${rawPct}% of Advance Used`;
+      } else {
+        bar.className = 'h-full rounded-full transition-all duration-300 bg-indigo-600';
+        meterBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700';
+        meterBadge.textContent = `${rawPct}% of Advance Used`;
+      }
+
+      const memberList = document.getElementById('member-summary-list');
+      memberList.innerHTML = state.members.map(m => {
+        const ms = calc.memberStats[m.id];
+        const netRounded = Math.round(ms.net * 100) / 100;
+        let badge = `<span class="text-xs font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">Settled</span>`;
+        if (netRounded > 0.5) {
+          badge = `<span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">+${formatINR(netRounded)} Lena Hai</span>`;
+        } else if (netRounded < -0.5) {
+          badge = `<span class="text-xs font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full">${formatINR(Math.abs(netRounded))} Dena Hai</span>`;
+        }
+        return `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-sm font-bold text-slate-900">${escapeHtml(ms.name)}${m.id === 'm0' ? ' <span class="ml-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-100 text-indigo-700">You</span>' : ''}</span>
+              ${badge}
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-[11px] text-slate-600">
+              <div>Advance: <strong class="text-slate-800">${formatINR(ms.advanceGiven)}</strong></div>
+              <div>Jeb Se: <strong class="text-slate-800">${formatINR(ms.pocketPaid)}</strong></div>
+              <div>Hissa: <strong class="text-slate-800">${formatINR(ms.fairShare)}</strong></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const stepsEl = document.getElementById('settlement-steps');
+      if (calc.transfers.length === 0) {
+        stepsEl.innerHTML = `<p class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">Sab hisab barabar hai — koi lenden baki nahi!</p>`;
+      } else {
+        stepsEl.innerHTML = calc.transfers.map((t, idx) => `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${t.isPool ? 'border-emerald-200 bg-emerald-50/60' : 'border-indigo-100 bg-indigo-50/50'}">
+            <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-800 min-w-0">
+              <span class="${t.isPool ? 'text-emerald-700' : 'text-rose-600'} truncate">${escapeHtml(t.from)}</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+              <span class="text-emerald-700 truncate">${escapeHtml(t.to)}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-sm font-extrabold text-slate-900">${formatINR(t.amount)}</span>
+              <button type="button" data-mark-paid="${idx}" data-from="${escapeHtml(t.fromId)}" data-to="${escapeHtml(t.toId)}" data-amt="${t.amount}"
+                class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">
+                Mark Paid
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const settledWrap = document.getElementById('settled-history');
+      const settledList = document.getElementById('settled-list');
+      if (calc.activeSettlements && calc.activeSettlements.length > 0) {
+        settledWrap.classList.remove('hidden');
+        settledList.innerHTML = calc.activeSettlements.slice().reverse().map(s => {
+          const fName = s.fromId === 'POOL' ? 'Common Pool' : (state.members.find(m => m.id === s.fromId)?.name || 'Member');
+          const tName = s.toId === 'POOL' ? 'Common Pool' : (state.members.find(m => m.id === s.toId)?.name || 'Member');
+          return `
+            <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs">
+              <span class="text-slate-600"><strong class="text-slate-800">${escapeHtml(fName)}</strong> paid <strong class="text-slate-800">${escapeHtml(tName)}</strong> (${escapeHtml(s.date)})</span>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-emerald-700">${formatINR(s.amount)}</span>
+                <button type="button" data-del-settlement="${s.id}" title="Undo" class="text-slate-400 hover:text-rose-600">
+                  <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        settledWrap.classList.add('hidden');
+      }
+
+      document.getElementById('count-expenses').textContent = filtered.expenses.length;
+      document.getElementById('count-advances').textContent = filtered.advances.length;
+
+      renderLogs();
+      renderChart();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderLogs() {
+      const filterCat = document.getElementById('filter-category').value;
+      const filterMem = document.getElementById('filter-member')?.value || 'ALL';
+      const searchQ = (document.getElementById('search-expense')?.value || '').trim().toLowerCase();
+      const { advances: monthAdvs, expenses: monthExps } = getFilteredData();
+      const expContainer = document.getElementById('expenses-list');
+      const filtered = monthExps.filter(e =>
+        (filterCat === 'ALL' || e.category === filterCat) &&
+        (filterMem === 'ALL' || e.paidBy === filterMem) &&
+        (!searchQ || e.title.toLowerCase().includes(searchQ) || e.category.toLowerCase().includes(searchQ))
+      );
+
+      if (filtered.length === 0) {
+        expContainer.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">Koi kharch record nahi mila.</div>`;
+      } else {
+        expContainer.innerHTML = filtered.slice().reverse().map(e => {
+          const payer = e.paidBy === 'POOL'
+            ? 'Common Pool'
+            : (state.members.find(m => m.id === e.paidBy)?.name || 'Member') + ' (Jeb Se)';
+          const splitNames = (e.splitAmong || []).map(id => state.members.find(m => m.id === id)?.name).filter(Boolean).join(', ');
+          return `
+            <div class="p-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 transition">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <p class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(e.title)}</p>
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-600 shrink-0">${escapeHtml(e.category)}</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-0.5">
+                  ${escapeHtml(e.date)} • Paid by <strong class="text-slate-700">${escapeHtml(payer)}</strong> • Split: ${escapeHtml(splitNames)}
+                </p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-sm font-bold text-slate-900 mr-1">${formatINR(e.amount)}</span>
+                <button type="button" data-edit-expense="${e.id}" title="Edit"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" data-del-expense="${e.id}" title="Delete"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const advContainer = document.getElementById('advances-list');
+      if (monthAdvs.length === 0) {
+        advContainer.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">Abhi koi advance add nahi kiya gaya.</div>`;
+      } else {
+        advContainer.innerHTML = monthAdvs.slice().reverse().map(a => {
+          const name = state.members.find(m => m.id === a.memberId)?.name || 'Roommate';
+          return `
+            <div class="p-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 transition">
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-slate-900">${escapeHtml(name)}</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(a.date)} ${a.note ? '• ' + escapeHtml(a.note) : ''}</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-sm font-bold text-emerald-700 mr-1">+${formatINR(a.amount)}</span>
+                <button type="button" data-edit-advance="${a.id}" title="Edit"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" data-del-advance="${a.id}" title="Delete"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderChart() {
+      const canvas = document.getElementById('expenseChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      const { expenses: monthExps } = getFilteredData();
+      const cats = {};
+      monthExps.forEach(e => {
+        cats[e.category] = (cats[e.category] || 0) + Number(e.amount || 0);
+      });
+
+      const labels = Object.keys(cats);
+      const data = Object.values(cats);
+
+      if (chartInstance) {
+        chartInstance.destroy();
+      }
+
+      if (labels.length === 0) {
+        chartInstance = new Chart(canvas, {
+          type: 'doughnut',
+          data: {
+            labels: ['No Expenses Yet'],
+            datasets: [{ data: [1], backgroundColor: ['#e2e8f0'], borderWidth: 0 }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'right' } }
+          }
+        });
+        return;
+      }
+
+      chartInstance = new Chart(canvas, {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{
+            data,
+            backgroundColor: ['#4f46e5', '#10b981', '#f59e0b', '#ec4899', '#64748b'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: {
+              position: 'right',
+              labels: {
+                boxWidth: 12,
+                font: { size: 11 },
+                color: document.body.classList.contains('dark-mode') ? '#cbd5e1' : '#334155'
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` ${ctx.label}: ₹${Number(ctx.raw).toLocaleString('en-IN')}`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    document.getElementById('tab-expense').addEventListener('click', () => {
+      activeEntryTab = 'expense';
+      document.getElementById('form-expense').classList.remove('hidden');
+      document.getElementById('form-advance').classList.add('hidden');
+      document.getElementById('tab-expense').classList.replace('tab-inactive', 'tab-active');
+      document.getElementById('tab-advance').classList.replace('tab-active', 'tab-inactive');
+    });
+
+    document.getElementById('tab-advance').addEventListener('click', () => {
+      activeEntryTab = 'advance';
+      document.getElementById('form-advance').classList.remove('hidden');
+      document.getElementById('form-expense').classList.add('hidden');
+      document.getElementById('tab-advance').classList.replace('tab-inactive', 'tab-active');
+      document.getElementById('tab-expense').classList.replace('tab-active', 'tab-inactive');
+    });
+
+    document.getElementById('view-expenses-btn').addEventListener('click', () => {
+      activeLogTab = 'expenses';
+      document.getElementById('expenses-list').classList.remove('hidden');
+      document.getElementById('advances-list').classList.add('hidden');
+      document.getElementById('filter-category').classList.remove('hidden');
+      document.getElementById('search-expense').classList.remove('hidden');
+      document.getElementById('filter-member').classList.remove('hidden');
+      document.getElementById('view-expenses-btn').classList.replace('tab-inactive', 'tab-active');
+      document.getElementById('view-advances-btn').classList.replace('tab-active', 'tab-inactive');
+    });
+
+    document.getElementById('view-advances-btn').addEventListener('click', () => {
+      activeLogTab = 'advances';
+      document.getElementById('advances-list').classList.remove('hidden');
+      document.getElementById('expenses-list').classList.add('hidden');
+      document.getElementById('filter-category').classList.add('hidden');
+      document.getElementById('search-expense').classList.add('hidden');
+      document.getElementById('filter-member').classList.add('hidden');
+      document.getElementById('view-advances-btn').classList.replace('tab-inactive', 'tab-active');
+      document.getElementById('view-expenses-btn').classList.replace('tab-active', 'tab-inactive');
+    });
+
+    document.getElementById('filter-category').addEventListener('change', () => {
+      renderLogs();
+      if (window.lucide) lucide.createIcons();
+    });
+
+    document.getElementById('form-expense').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('exp-title').value.trim();
+      const amount = parseFloat(document.getElementById('exp-amount').value);
+      const category = document.getElementById('exp-category').value;
+      const paidBy = document.getElementById('exp-paid-by').value;
+      const splitAmong = [...document.querySelectorAll('input[name="split-member"]:checked')].map(el => el.value);
+
+      if (!title || isNaN(amount) || amount <= 0) {
+        showToast('Sahi item naam aur amount daalein');
+        return;
+      }
+      if (splitAmong.length === 0) {
+        showToast('Kam se kam 1 roommate select karein');
+        return;
+      }
+
+      const isoDate = document.getElementById('exp-datetime').value || nowDateTimeInput();
+      const prevCalc = calculateSettlement();
+      state.expenses.push({
+        id: 'e_' + Date.now(),
+        title,
+        amount,
+        category,
+        paidBy,
+        splitAmong,
+        isoDate,
+        date: formatDateTimeLabel(isoDate)
+      });
+      saveState();
+      e.target.reset();
+      userPinnedPayer = false;
+      document.getElementById('exp-datetime').value = nowDateTimeInput();
+      renderAll();
+      showToast('Kharch add ho gaya!');
+      const newCalc = calculateSettlement();
+      const threshold = Number(state.lowAlertThreshold || 200);
+      if (newCalc.totalAdvance > 0 && newCalc.poolBalance < threshold && prevCalc.poolBalance >= threshold) {
+        openLowAlertModal(newCalc);
+      } else if (newCalc.totalAdvance > 0 && newCalc.poolBalance < threshold) {
+        openLowAlertModal(newCalc);
+      }
+    });
+
+    document.getElementById('form-advance').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const memberId = document.getElementById('adv-member').value;
+      const amount = parseFloat(document.getElementById('adv-amount').value);
+      const note = document.getElementById('adv-note').value.trim();
+
+      if (isNaN(amount) || amount <= 0) {
+        showToast('Sahi advance amount daalein');
+        return;
+      }
+
+      const isoDate = document.getElementById('adv-datetime').value || nowDateTimeInput();
+      state.advances.push({
+        id: 'a_' + Date.now(),
+        memberId,
+        amount,
+        note,
+        isoDate,
+        date: formatDateTimeLabel(isoDate)
+      });
+      saveState();
+      e.target.reset();
+      document.getElementById('adv-datetime').value = nowDateTimeInput();
+      renderAll();
+      showToast('Advance pool mein add ho gaya!');
+    });
+
+    document.getElementById('quick-payers').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-quick-payer]');
+      if (!btn) return;
+      userPinnedPayer = true;
+      const val = btn.getAttribute('data-quick-payer');
+      document.getElementById('exp-paid-by').value = val;
+      renderQuickPayerChips();
+    });
+
+    document.getElementById('exp-paid-by').addEventListener('change', () => {
+      userPinnedPayer = true;
+      renderQuickPayerChips();
+    });
+
+    document.getElementById('quick-presets').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-preset]');
+      if (!btn) return;
+      document.getElementById('exp-title').value = btn.getAttribute('data-preset');
+      document.getElementById('exp-category').value = btn.getAttribute('data-cat');
+      document.getElementById('exp-amount').focus();
+    });
+
+    document.getElementById('search-expense').addEventListener('input', () => {
+      renderLogs();
+      if (window.lucide) lucide.createIcons();
+    });
+
+    const modalEditEntry = document.getElementById('modal-edit-entry');
+    function openEditEntryModal(type, id) {
+      const item = type === 'expense'
+        ? state.expenses.find(x => x.id === id)
+        : state.advances.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById('edit-entry-id').value = id;
+      document.getElementById('edit-entry-type').value = type;
+      document.getElementById('edit-modal-title').textContent = type === 'expense' ? 'Edit Kharch' : 'Edit Advance';
+      document.getElementById('edit-label-text').textContent = type === 'expense' ? 'Saman / Item Name' : 'Note (Optional)';
+      document.getElementById('edit-entry-label').value = type === 'expense' ? item.title : (item.note || '');
+      document.getElementById('edit-entry-label').required = (type === 'expense');
+      document.getElementById('edit-entry-amount').value = item.amount;
+      document.getElementById('edit-entry-datetime').value = item.isoDate || nowDateTimeInput();
+      modalEditEntry.classList.remove('hidden');
+      modalEditEntry.classList.add('flex');
+    }
+    const closeEditModal = () => {
+      modalEditEntry.classList.add('hidden');
+      modalEditEntry.classList.remove('flex');
+    };
+    document.getElementById('close-edit-modal').addEventListener('click', closeEditModal);
+    document.getElementById('cancel-edit-modal').addEventListener('click', closeEditModal);
+    document.getElementById('form-edit-entry').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('edit-entry-id').value;
+      const type = document.getElementById('edit-entry-type').value;
+      const label = document.getElementById('edit-entry-label').value.trim();
+      const amt = parseFloat(document.getElementById('edit-entry-amount').value);
+      const isoDate = document.getElementById('edit-entry-datetime').value || nowDateTimeInput();
+      if (isNaN(amt) || amt <= 0) {
+        showToast('Sahi amount daalein');
+        return;
+      }
+      if (type === 'expense') {
+        const item = state.expenses.find(x => x.id === id);
+        if (item) {
+          item.title = label || item.title;
+          item.amount = amt;
+          item.isoDate = isoDate;
+          item.date = formatDateTimeLabel(isoDate);
+        }
+      } else {
+        const item = state.advances.find(x => x.id === id);
+        if (item) {
+          item.note = label;
+          item.amount = amt;
+          item.isoDate = isoDate;
+          item.date = formatDateTimeLabel(isoDate);
+        }
+      }
+      saveState();
+      closeEditModal();
+      renderAll();
+      showToast('Entry update ho gayi!');
+    });
+
+    document.getElementById('expenses-list').addEventListener('click', (e) => {
+      const editBtn = e.target.closest('[data-edit-expense]');
+      if (editBtn) {
+        openEditEntryModal('expense', editBtn.getAttribute('data-edit-expense'));
+        return;
+      }
+      const btn = e.target.closest('[data-del-expense]');
+      if (!btn) return;
+      const id = btn.getAttribute('data-del-expense');
+      state.expenses = state.expenses.filter(item => item.id !== id);
+      saveState();
+      renderAll();
+      showToast('Kharch delete ho gaya');
+    });
+
+    document.getElementById('advances-list').addEventListener('click', (e) => {
+      const editBtn = e.target.closest('[data-edit-advance]');
+      if (editBtn) {
+        openEditEntryModal('advance', editBtn.getAttribute('data-edit-advance'));
+        return;
+      }
+      const btn = e.target.closest('[data-del-advance]');
+      if (!btn) return;
+      const id = btn.getAttribute('data-del-advance');
+      state.advances = state.advances.filter(item => item.id !== id);
+      saveState();
+      renderAll();
+      showToast('Advance entry delete ho gayi');
+    });
+
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      const rows = [['Type', 'Date & Time', 'Item / Member', 'Category', 'Paid By', 'Amount (INR)']];
+      state.advances.forEach(a => {
+        const mName = state.members.find(m => m.id === a.memberId)?.name || 'Roommate';
+        rows.push(['Advance', a.date || '', a.note || 'Advance', 'Advance Pool', mName, a.amount]);
+      });
+      state.expenses.forEach(e => {
+        const payer = e.paidBy === 'POOL' ? 'Common Pool' : (state.members.find(m => m.id === e.paidBy)?.name || 'Member');
+        rows.push(['Expense', e.date || '', e.title, e.category, payer, e.amount]);
+      });
+      const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `roomhisab_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV file downloaded!');
+    });
+
+    const modalNames = document.getElementById('modal-names');
+    document.getElementById('btn-edit-names').addEventListener('click', () => {
+      document.getElementById('name-0').value = state.members[0].name;
+      document.getElementById('name-1').value = state.members[1].name;
+      document.getElementById('name-2').value = state.members[2].name;
+      document.getElementById('phone-0').value = state.members[0].phone || '';
+      document.getElementById('phone-1').value = state.members[1].phone || '';
+      document.getElementById('phone-2').value = state.members[2].phone || '';
+      document.getElementById('alert-threshold').value = Number(state.lowAlertThreshold ?? 200);
+      modalNames.classList.remove('hidden');
+      modalNames.classList.add('flex');
+    });
+    const closeNamesModal = () => {
+      modalNames.classList.add('hidden');
+      modalNames.classList.remove('flex');
+    };
+    document.getElementById('close-names-modal').addEventListener('click', closeNamesModal);
+    document.getElementById('cancel-names-modal').addEventListener('click', closeNamesModal);
+    document.getElementById('form-names').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.members[0].name = document.getElementById('name-0').value.trim() || 'Roommate 1';
+      state.members[1].name = document.getElementById('name-1').value.trim() || 'Roommate 2';
+      state.members[2].name = document.getElementById('name-2').value.trim() || 'Roommate 3';
+      state.members[0].phone = document.getElementById('phone-0').value.trim();
+      state.members[1].phone = document.getElementById('phone-1').value.trim();
+      state.members[2].phone = document.getElementById('phone-2').value.trim();
+      const tVal = parseFloat(document.getElementById('alert-threshold').value);
+      state.lowAlertThreshold = isNaN(tVal) || tVal < 0 ? 200 : tVal;
+      saveState();
+      closeNamesModal();
+      renderAll();
+      showToast('Settings saved!');
+    });
+
+    const modalLowAlert = document.getElementById('modal-low-alert');
+    const closeLowModal = () => {
+      modalLowAlert.classList.add('hidden');
+      modalLowAlert.classList.remove('flex');
+    };
+    document.getElementById('close-low-modal').addEventListener('click', closeLowModal);
+    document.getElementById('dismiss-low-modal').addEventListener('click', closeLowModal);
+
+    const modalReset = document.getElementById('modal-reset');
+    document.getElementById('btn-reset-modal').addEventListener('click', () => {
+      modalReset.classList.remove('hidden');
+      modalReset.classList.add('flex');
+    });
+    const closeResetModal = () => {
+      modalReset.classList.add('hidden');
+      modalReset.classList.remove('flex');
+    };
+    document.getElementById('cancel-reset-modal').addEventListener('click', closeResetModal);
+    document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+      state.advances = [];
+      state.expenses = [];
+      state.settlements = [];
+      saveState();
+      closeResetModal();
+      renderAll();
+      showToast('Naya hisab cycle shuru ho gaya!');
+    });
+
+    document.getElementById('btn-copy-summary').addEventListener('click', () => {
+      const calc = calculateSettlement();
+      const lines = [
+        `*RoomHisab Summary*`,
+        `Total Advance: ${formatINR(calc.totalAdvance)}`,
+        `Total Kharch: ${formatINR(calc.totalSpent)}`,
+        calc.poolBalance < 0
+          ? `Status: Over-Budget by ${formatINR(Math.abs(calc.poolBalance))}`
+          : `Status: Remaining ${formatINR(calc.poolBalance)}`,
+        ``,
+        `*Member Breakdown:*`,
+        ...state.members.map(m => {
+          const ms = calc.memberStats[m.id];
+          return `• ${ms.name}: Adv ${formatINR(ms.advanceGiven)} | Jeb se ${formatINR(ms.pocketPaid)} | Hissa ${formatINR(ms.fairShare)}`;
+        }),
+        ``,
+        `*Final Settlement:*`,
+        ...(calc.transfers.length > 0
+          ? calc.transfers.map(t => `• ${t.from} -> ${t.to}: ${formatINR(t.amount)}`)
+          : ['• Sab barabar hai!'])
+      ];
+      const text = lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('WhatsApp summary copied!')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('WhatsApp summary copied!');
+      } catch (e) {
+        showToast('Copy failed');
+      }
+      document.body.removeChild(ta);
+    }
+
+    document.getElementById('month-filter').addEventListener('change', (e) => {
+      state.selectedMonth = e.target.value || 'ALL';
+      saveState(true);
+      renderAll();
+    });
+
+    window.addEventListener('beforeunload', () => {
+      saveState(true);
+    });
+
+    document.getElementById('filter-member').addEventListener('change', () => {
+      renderLogs();
+      if (window.lucide) lucide.createIcons();
+    });
+
+    document.getElementById('btn-print-slip').addEventListener('click', () => {
+      window.print();
+    });
+
+    document.getElementById('settlement-steps').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-mark-paid]');
+      if (!btn) return;
+      const fromId = btn.getAttribute('data-from');
+      const toId = btn.getAttribute('data-to');
+      const amount = parseFloat(btn.getAttribute('data-amt'));
+      if (isNaN(amount) || amount <= 0) return;
+      if (!Array.isArray(state.settlements)) state.settlements = [];
+      const isoDate = nowDateTimeInput();
+      state.settlements.push({
+        id: 's_' + Date.now(),
+        fromId,
+        toId,
+        amount,
+        isoDate,
+        date: formatDateTimeLabel(isoDate)
+      });
+      saveState();
+      renderAll();
+      showToast('Payment settled mark ho gaya!');
+    });
+
+    document.getElementById('settled-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del-settlement]');
+      if (!btn) return;
+      const id = btn.getAttribute('data-del-settlement');
+      state.settlements = (state.settlements || []).filter(s => s.id !== id);
+      saveState();
+      renderAll();
+      showToast('Settlement undo ho gaya');
+    });
+
+    const modalSync = document.getElementById('modal-sync');
+    document.getElementById('btn-sync-modal').addEventListener('click', () => {
+      document.getElementById('sync-url-input').value = state.syncUrl || '';
+      modalSync.classList.remove('hidden');
+      modalSync.classList.add('flex');
+    });
+    document.getElementById('close-sync-modal').addEventListener('click', () => {
+      modalSync.classList.add('hidden');
+      modalSync.classList.remove('flex');
+    });
+    document.getElementById('btn-save-sync-url').addEventListener('click', async () => {
+      const url = document.getElementById('sync-url-input').value.trim();
+      state.syncUrl = url;
+      saveState(true);
+      if (url) {
+        await pushToCloud();
+        showToast('Cloud sync connected & saved!');
+      } else {
+        showToast('Cloud sync disconnected');
+      }
+      renderAll();
+    });
+    document.getElementById('btn-pull-sync').addEventListener('click', () => {
+      pullFromCloud(true);
+    });
+    document.getElementById('btn-copy-share-link').addEventListener('click', () => {
+      const base = window.location.href.split('#')[0];
+      const shareUrl = `${base}#data=${encodeDataForHash(state)}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(() => showToast('Live data link copied!')).catch(() => fallbackCopy(shareUrl));
+      } else {
+        fallbackCopy(shareUrl);
+      }
+    });
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `roomhisab_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Backup file downloaded!');
+    });
+    document.getElementById('input-import-json').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && Array.isArray(parsed.members) && parsed.members.length === 3) {
+            state = parsed;
+            saveState();
+            renderAll();
+            showToast('Backup data restored!');
+          } else {
+            showToast('Invalid backup file');
+          }
+        } catch (err) {
+          showToast('File read error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    const modalPwa = document.getElementById('modal-pwa');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+    document.getElementById('btn-install-pwa').addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+      } else {
+        modalPwa.classList.remove('hidden');
+        modalPwa.classList.add('flex');
+      }
+    });
+    const closePwa = () => {
+      modalPwa.classList.add('hidden');
+      modalPwa.classList.remove('flex');
+    };
+    document.getElementById('close-pwa-modal').addEventListener('click', closePwa);
+    document.getElementById('close-pwa-btn').addEventListener('click', closePwa);
+
+    function applyTheme(isDark) {
+      document.body.classList.toggle('dark-mode', isDark);
+      const icon = document.getElementById('dark-mode-icon');
+      if (icon) icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    const modalRecurring = document.getElementById('modal-recurring');
+    function renderRecurringList() {
+      const list = document.getElementById('recurring-list');
+      const bills = state.recurringBills || [];
+      if (bills.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-500 text-center py-3">Koi fixed bill saved nahi hai.</p>`;
+        return;
+      }
+      list.innerHTML = bills.map(b => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(b.title)}</p>
+            <p class="text-[11px] text-slate-500">${escapeHtml(b.category)} • <strong>${formatINR(b.amount)}</strong></p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-apply-rec="${b.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white hover:bg-indigo-700">+ Add</button>
+            <button type="button" data-del-rec="${b.id}" title="Delete" class="p-1 rounded-lg text-slate-400 hover:text-rose-600">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function addRecurringBillToExpenses(bill) {
+      const calc = calculateSettlement();
+      const paidBy = (calc.totalAdvance > 0 && calc.poolCashRemaining <= 0) ? 'm0' : 'POOL';
+      const isoDate = nowDateTimeInput();
+      state.expenses.push({
+        id: 'e_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        title: bill.title,
+        amount: Number(bill.amount),
+        category: bill.category,
+        paidBy,
+        splitAmong: state.members.map(m => m.id),
+        isoDate,
+        date: formatDateTimeLabel(isoDate)
+      });
+    }
+
+    document.getElementById('btn-recurring-modal').addEventListener('click', () => {
+      renderRecurringList();
+      modalRecurring.classList.remove('hidden');
+      modalRecurring.classList.add('flex');
+    });
+    document.getElementById('close-recurring-modal').addEventListener('click', () => {
+      modalRecurring.classList.add('hidden');
+      modalRecurring.classList.remove('flex');
+    });
+    document.getElementById('recurring-list').addEventListener('click', (e) => {
+      const applyBtn = e.target.closest('[data-apply-rec]');
+      if (applyBtn) {
+        const id = applyBtn.getAttribute('data-apply-rec');
+        const bill = (state.recurringBills || []).find(b => b.id === id);
+        if (bill) {
+          addRecurringBillToExpenses(bill);
+          saveState();
+          renderAll();
+          showToast(`${bill.title} kharch mein add ho gaya!`);
+        }
+        return;
+      }
+      const delBtn = e.target.closest('[data-del-rec]');
+      if (delBtn) {
+        const id = delBtn.getAttribute('data-del-rec');
+        state.recurringBills = (state.recurringBills || []).filter(b => b.id !== id);
+        saveState();
+        renderRecurringList();
+        showToast('Fixed bill delete ho gaya');
+      }
+    });
+    document.getElementById('btn-add-all-recurring').addEventListener('click', () => {
+      const bills = state.recurringBills || [];
+      if (bills.length === 0) {
+        showToast('Pehle koi fixed bill save karein');
+        return;
+      }
+      bills.forEach(addRecurringBillToExpenses);
+      saveState();
+      modalRecurring.classList.add('hidden');
+      modalRecurring.classList.remove('flex');
+      renderAll();
+      showToast('Saare fixed bills is mahine add ho gaye!');
+    });
+    document.getElementById('form-add-recurring').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('rec-title').value.trim();
+      const amount = parseFloat(document.getElementById('rec-amount').value);
+      const category = document.getElementById('rec-category').value;
+      if (!title || isNaN(amount) || amount <= 0) {
+        showToast('Sahi bill naam aur amount daalein');
+        return;
+      }
+      if (!Array.isArray(state.recurringBills)) state.recurringBills = [];
+      state.recurringBills.push({ id: 'r_' + Date.now(), title, amount, category });
+      saveState();
+      e.target.reset();
+      renderRecurringList();
+      showToast('Fixed bill save ho gaya!');
+    });
+
+    document.getElementById('btn-dark-mode').addEventListener('click', () => {
+      const isDark = !document.body.classList.contains('dark-mode');
+      applyTheme(isDark);
+      try { localStorage.setItem('room_hisab_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      renderChart();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        if (localStorage.getItem('room_hisab_theme') === 'dark') applyTheme(true);
+      } catch (e) {}
+      initPWA();
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+      document.getElementById('exp-datetime').value = nowDateTimeInput();
+      document.getElementById('adv-datetime').value = nowDateTimeInput();
+      renderAll();
+      if (state.syncUrl) {
+        pullFromCloud(false);
+      }
+    });
+  </script>
+</body>
+</html>
