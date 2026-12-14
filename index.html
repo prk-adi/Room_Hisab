@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="RoomHisab" />
   <link id="pwa-manifest" rel="manifest" href="./manifest.json" />
-  <title>Room Hisab</title>
+  <title>RoomHisab — 3-Roommate Advance & Expense Tracker</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -41,7 +41,8 @@
     body.dark-mode #modal-sync > div,
     body.dark-mode #modal-pwa > div,
     body.dark-mode #modal-edit-entry > div,
-    body.dark-mode #modal-recurring > div {
+    body.dark-mode #modal-recurring > div,
+    body.dark-mode #modal-archives > div {
       background-color: #1e293b !important;
       border-color: #334155 !important;
       color: #f1f5f9 !important;
@@ -204,7 +205,7 @@
     </div>
 
     <!-- Top KPI Cards -->
-    <section class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
         <div class="flex items-center justify-between">
           <span class="text-xs font-medium text-slate-500">Total Advance Pool</span>
@@ -213,29 +214,40 @@
           </span>
         </div>
         <p id="kpi-advance" class="text-2xl font-bold text-slate-900 mt-1.5">₹0</p>
-        <p class="text-xs text-slate-500 mt-1">Tino ne milake advance diya</p>
+        <p id="kpi-pool-rem" class="text-xs text-slate-500 mt-1">Pool bacha: ₹0</p>
       </div>
 
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-500">Total Kharch (Spent)</span>
-          <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+          <span class="text-xs font-medium text-slate-500">Advance Pool Se Kharch</span>
+          <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="wallet" class="w-4 h-4"></i>
           </span>
         </div>
-        <p id="kpi-spent" class="text-2xl font-bold text-slate-900 mt-1.5">₹0</p>
-        <p id="kpi-spent-sub" class="text-xs text-slate-500 mt-1">0 items logged</p>
+        <p id="kpi-pool-spent" class="text-2xl font-bold text-emerald-700 mt-1.5">₹0</p>
+        <p id="kpi-pool-spent-sub" class="text-xs text-slate-500 mt-1">0 items pool se</p>
       </div>
 
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-500">Per Person Fair Share</span>
-          <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <span class="text-xs font-medium text-slate-500">Jeb Se Kharch (Pocket)</span>
+          <span class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+            <i data-lucide="credit-card" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <p id="kpi-pocket-spent" class="text-2xl font-bold text-rose-600 mt-1.5">₹0</p>
+        <p id="kpi-pocket-spent-sub" class="text-xs text-slate-500 mt-1">0 items jeb se</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500">Total Kharch &amp; Hissa</span>
+          <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
             <i data-lucide="divide" class="w-4 h-4"></i>
           </span>
         </div>
-        <p id="kpi-avg" class="text-2xl font-bold text-slate-900 mt-1.5">₹0</p>
-        <p class="text-xs text-slate-500 mt-1">Average kharch per roommate</p>
+        <p id="kpi-spent" class="text-2xl font-bold text-slate-900 mt-1.5">₹0</p>
+        <p id="kpi-avg-sub" class="text-xs text-slate-500 mt-1">Per person: <strong id="kpi-avg">₹0</strong> (<span id="kpi-spent-sub">0 items</span>)</p>
       </div>
     </section>
 
@@ -310,10 +322,25 @@
             </div>
 
             <div>
-              <span class="block text-xs font-semibold text-slate-700 mb-1.5">Split Between (Kis-kis ka hissa?)</span>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-semibold text-slate-700">Split Between (Kis-kis ka hissa?)</span>
+                <div class="flex rounded-lg bg-slate-100 p-0.5 text-[11px] font-semibold">
+                  <button type="button" id="split-mode-equal" class="px-2 py-0.5 rounded-md bg-indigo-600 text-white transition">Equal</button>
+                  <button type="button" id="split-mode-custom" class="px-2 py-0.5 rounded-md text-slate-600 transition">Custom ₹</button>
+                </div>
+              </div>
               <div id="exp-split-container" class="grid grid-cols-3 gap-2">
                 <!-- Populated dynamically -->
               </div>
+              <div id="exp-custom-split-container" class="hidden grid grid-cols-3 gap-2">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <div>
+              <label for="exp-note" class="block text-xs font-semibold text-slate-700 mb-1">Bill Note / Photo Link (Optional)</label>
+              <input id="exp-note" type="text" placeholder="e.g., D-Mart bill ya Drive link"
+                class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
 
             <button type="submit"
@@ -398,6 +425,11 @@
               <p class="text-xs text-slate-500">Is mahine ka poora kharch, top category aur saving status</p>
             </div>
             <div class="flex items-center gap-2">
+              <button id="btn-archives-modal" type="button"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">
+                <i data-lucide="archive" class="w-3 h-3"></i>
+                <span>Archives (<span id="count-archives">0</span>)</span>
+              </button>
               <button id="btn-print-slip" type="button"
                 class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-white hover:bg-slate-900 transition">
                 <i data-lucide="printer" class="w-3 h-3"></i>
@@ -431,9 +463,15 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
               <h2 class="text-sm font-bold text-slate-900">Kharch Breakdown</h2>
-              <p class="text-xs text-slate-500">Advance Pool vs Category Spending</p>
+              <p class="text-xs text-slate-500">Category Spending &amp; Roommate Comparison</p>
             </div>
-            <div id="budget-meter-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full"></div>
+            <div class="flex items-center gap-2">
+              <div class="flex rounded-lg bg-slate-100 p-0.5 text-[11px] font-semibold">
+                <button type="button" id="chart-mode-cat" class="px-2.5 py-1 rounded-md bg-indigo-600 text-white transition">Categories</button>
+                <button type="button" id="chart-mode-mem" class="px-2.5 py-1 rounded-md text-slate-600 transition">Roommates</button>
+              </div>
+              <div id="budget-meter-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full"></div>
+            </div>
           </div>
           <!-- Progress bar -->
           <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-4">
@@ -447,11 +485,17 @@
         <!-- History Tabs: Expenses vs Advances -->
         <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="p-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex gap-2">
-              <button id="view-expenses-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold tab-active transition">
+            <div class="flex flex-wrap gap-1.5">
+              <button id="view-expenses-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold tab-active transition">
                 Kharch List (<span id="count-expenses">0</span>)
               </button>
-              <button id="view-advances-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold tab-inactive transition">
+              <button id="view-pool-exp-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold tab-inactive transition">
+                Pool Se (<span id="count-pool-exp">0</span>)
+              </button>
+              <button id="view-pocket-exp-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold tab-inactive transition">
+                Jeb Se (<span id="count-pocket-exp">0</span>)
+              </button>
+              <button id="view-advances-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold tab-inactive transition">
                 Advance List (<span id="count-advances">0</span>)
               </button>
             </div>
@@ -581,9 +625,12 @@
           <p class="text-xs text-slate-500">Saare purane advance aur kharch clear ho jayenge.</p>
         </div>
       </div>
-      <div class="flex gap-2 pt-1">
-        <button type="button" id="cancel-reset-modal" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Cancel</button>
-        <button type="button" id="confirm-reset-btn" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700">Clear All &amp; Start Fresh</button>
+      <div class="space-y-2 pt-1">
+        <button type="button" id="btn-archive-reset" class="w-full py-2.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">Archive Current Hisab &amp; Start Fresh</button>
+        <div class="flex gap-2">
+          <button type="button" id="cancel-reset-modal" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Cancel</button>
+          <button type="button" id="confirm-reset-btn" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700">Clear All &amp; Start Fresh</button>
+        </div>
       </div>
     </div>
   </div>
@@ -605,15 +652,18 @@
       <div class="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-200 space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-indigo-950">1. Live Cloud Sync (Auto-Update)</span>
-          <span id="cloud-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">Not Connected</span>
+          <span id="cloud-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Connected</span>
         </div>
-        <p class="text-[11px] text-indigo-900">Apna free Firebase Realtime Database JSON URL daalein (e.g. <code>https://your-app.firebaseio.com/room.json</code>) aur teeno roommates ke browser mein same URL save karein.</p>
-        <input id="sync-url-input" type="url" placeholder="https://your-db-default-rtdb.firebaseio.com/roomhisab.json"
-          class="w-full px-3 py-2 text-xs rounded-xl border border-indigo-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <p class="text-[11px] text-indigo-900">Teeno roommates ka data automatically cloud se sync hota rehta hai.</p>
         <div class="flex gap-2">
-          <button id="btn-save-sync-url" type="button" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">Save &amp; Sync Now</button>
-          <button id="btn-pull-sync" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-100">Refresh Data</button>
+          <button id="btn-pull-sync" type="button" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">Refresh Data</button>
+          <button id="btn-save-sync-url" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-100">Save &amp; Sync Now</button>
         </div>
+        <details class="pt-1">
+          <summary class="text-[11px] font-semibold text-indigo-800 cursor-pointer select-none">Advanced: Sync Settings</summary>
+          <input id="sync-url-input" type="password" placeholder="Cloud Sync Endpoint"
+            class="mt-2 w-full px-3 py-2 text-xs rounded-xl border border-indigo-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </details>
       </div>
 
       <!-- Method 2: Instant Share Link -->
@@ -732,6 +782,24 @@
     </div>
   </div>
 
+  <!-- Archives Modal -->
+  <div id="modal-archives" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Archived Months History</h3>
+          <p class="text-xs text-slate-500">Purane close kiye gaye cycles ka record</p>
+        </div>
+        <button id="close-archives-modal" type="button" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="archives-list" class="space-y-2.5">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
 
@@ -740,25 +808,18 @@
 
     const DEFAULT_STATE = {
       lowAlertThreshold: 200,
-      syncUrl: '',
+      syncUrl: 'https://room-hisab-7319f-default-rtdb.firebaseio.com/room_hisab.json',
       selectedMonth: 'ALL',
       members: [
         { id: 'm0', name: 'Aditya', phone: '' },
         { id: 'm1', name: 'Dhirendra', phone: '' },
         { id: 'm2', name: 'Shivam', phone: '' }
       ],
-      advances: [
-        { id: 'a1', memberId: 'm0', amount: 1500, note: 'Month start advance', isoDate: '2026-12-10T09:30', date: '10 Dec 2026, 09:30 AM' },
-        { id: 'a2', memberId: 'm1', amount: 1500, note: 'Month start advance', isoDate: '2026-12-10T10:15', date: '10 Dec 2026, 10:15 AM' },
-        { id: 'a3', memberId: 'm2', amount: 1000, note: 'Initial advance', isoDate: '2026-12-10T11:00', date: '10 Dec 2026, 11:00 AM' }
-      ],
-      expenses: [
-        { id: 'e1', title: 'Rashan (Atta, Dal, Chawal, Oil)', amount: 2250, category: 'Rashan & Sabzi', paidBy: 'POOL', splitAmong: ['m0', 'm1', 'm2'], isoDate: '2026-12-11T18:20', date: '11 Dec 2026, 06:20 PM' },
-        { id: 'e2', title: 'Gas Cylinder Refill', amount: 950, category: 'Gas & Bijli', paidBy: 'POOL', splitAmong: ['m0', 'm1', 'm2'], isoDate: '2026-12-12T12:10', date: '12 Dec 2026, 12:10 PM' },
-        { id: 'e3', title: 'Sabzi & Dudh (Weekly)', amount: 1100, category: 'Dudh & Nashta', paidBy: 'm0', splitAmong: ['m0', 'm1', 'm2'], isoDate: '2026-12-13T08:45', date: '13 Dec 2026, 08:45 AM' },
-        { id: 'e4', title: 'Bartan & Cleaning Saman', amount: 450, category: 'Room Saman', paidBy: 'm1', splitAmong: ['m0', 'm1', 'm2'], isoDate: '2026-12-14T19:00', date: '14 Dec 2026, 07:00 PM' }
-      ],
+      advances: [],
+      expenses: [],
       settlements: [],
+      deletedIds: [],
+      archives: [],
       recurringBills: [
         { id: 'r1', title: 'Room Rent', amount: 7500, category: 'Room Saman' },
         { id: 'r2', title: 'WiFi Bill', amount: 600, category: 'Gas & Bijli' }
@@ -769,6 +830,8 @@
     let chartInstance = null;
     let activeEntryTab = 'expense';
     let activeLogTab = 'expenses';
+    let splitMode = 'equal';
+    let chartMode = 'category';
     let deferredPrompt = null;
 
     function initPWA() {
@@ -816,9 +879,11 @@
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.members) && parsed.members.length === 3) {
             if (typeof parsed.lowAlertThreshold !== 'number') parsed.lowAlertThreshold = 200;
-            if (typeof parsed.syncUrl !== 'string') parsed.syncUrl = '';
+            if (typeof parsed.syncUrl !== 'string' || !parsed.syncUrl.trim()) parsed.syncUrl = 'https://room-hisab-7319f-default-rtdb.firebaseio.com/room_hisab.json';
             if (typeof parsed.selectedMonth !== 'string') parsed.selectedMonth = 'ALL';
             if (!Array.isArray(parsed.settlements)) parsed.settlements = [];
+            if (!Array.isArray(parsed.deletedIds)) parsed.deletedIds = [];
+            if (!Array.isArray(parsed.archives)) parsed.archives = [];
             if (!Array.isArray(parsed.recurringBills)) {
               parsed.recurringBills = JSON.parse(JSON.stringify(DEFAULT_STATE.recurringBills));
             } else {
@@ -831,6 +896,10 @@
               parsed.members[1].name = 'Dhirendra';
               parsed.members[2].name = 'Shivam';
             }
+            const demoAdv = new Set(['a1', 'a2', 'a3']);
+            const demoExp = new Set(['e1', 'e2', 'e3', 'e4']);
+            parsed.advances = (parsed.advances || []).filter(a => !demoAdv.has(a.id));
+            parsed.expenses = (parsed.expenses || []).filter(e => !demoExp.has(e.id));
             return parsed;
           }
         }
@@ -849,15 +918,50 @@
       }
     }
 
+    function mergeById(localArr, cloudArr, deletedSet) {
+      const map = new Map();
+      (cloudArr || []).forEach(item => {
+        if (item && item.id && !deletedSet.has(item.id)) map.set(item.id, item);
+      });
+      (localArr || []).forEach(item => {
+        if (item && item.id && !deletedSet.has(item.id)) map.set(item.id, item);
+      });
+      return [...map.values()];
+    }
+
     async function pushToCloud() {
       if (!state.syncUrl) return;
       const pill = document.getElementById('sync-status-pill');
       try {
         if (pill) pill.textContent = 'Syncing...';
+        let payload = state;
+        try {
+          const getRes = await fetch(state.syncUrl);
+          if (getRes.ok) {
+            const cloud = await getRes.json();
+            if (cloud && Array.isArray(cloud.members) && cloud.members.length === 3) {
+              const delSet = new Set([...(state.deletedIds || []), ...(cloud.deletedIds || [])]);
+              payload = {
+                ...cloud,
+                ...state,
+                deletedIds: [...delSet].slice(-200),
+                advances: mergeById(state.advances, cloud.advances, delSet),
+                expenses: mergeById(state.expenses, cloud.expenses, delSet),
+                settlements: mergeById(state.settlements, cloud.settlements, delSet),
+                archives: mergeById(state.archives, cloud.archives, delSet),
+                recurringBills: mergeById(state.recurringBills, cloud.recurringBills, delSet)
+              };
+              state = payload;
+              saveState(true);
+              renderAll();
+            }
+          }
+        } catch (mergeErr) {}
+
         const res = await fetch(state.syncUrl, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(state)
+          body: JSON.stringify(payload)
         });
         if (res.ok && pill) {
           pill.textContent = 'Cloud Synced';
@@ -994,13 +1098,19 @@
         if (e.paidBy !== 'POOL' && memberStats[e.paidBy]) {
           memberStats[e.paidBy].pocketPaid += amt;
         }
-        const splitIds = (e.splitAmong && e.splitAmong.length > 0)
-          ? e.splitAmong.filter(id => memberStats[id])
-          : state.members.map(m => m.id);
-        const share = splitIds.length > 0 ? amt / splitIds.length : 0;
-        splitIds.forEach(id => {
-          memberStats[id].fairShare += share;
-        });
+        if (e.customShares && typeof e.customShares === 'object') {
+          state.members.forEach(m => {
+            memberStats[m.id].fairShare += Number(e.customShares[m.id] || 0);
+          });
+        } else {
+          const splitIds = (e.splitAmong && e.splitAmong.length > 0)
+            ? e.splitAmong.filter(id => memberStats[id])
+            : state.members.map(m => m.id);
+          const share = splitIds.length > 0 ? amt / splitIds.length : 0;
+          splitIds.forEach(id => {
+            memberStats[id].fairShare += share;
+          });
+        }
       });
 
       Object.values(memberStats).forEach(ms => {
@@ -1175,6 +1285,17 @@
           <span class="truncate">${escapeHtml(m.name)}</span>
         </label>
       `).join('');
+
+      const customContainer = document.getElementById('exp-custom-split-container');
+      if (customContainer) {
+        customContainer.innerHTML = state.members.map(m => `
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 mb-0.5 truncate">${escapeHtml(m.name)} (₹)</label>
+            <input type="number" min="0" step="any" data-custom-share="${m.id}" placeholder="0"
+              class="w-full px-2 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        `).join('');
+      }
     }
 
     function buildLowAdvanceMessage(calc) {
@@ -1221,6 +1342,11 @@
       const savedMembers = state.members.filter(m => String(m.phone || '').replace(/[^0-9]/g, '').length >= 10);
 
       let htmlBtns = `
+        <button type="button" id="wa-quick-topup-btn"
+          class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
+          <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+          <span>+₹500 Top-Up</span>
+        </button>
         <a href="${buildWhatsAppUrl('', msg)}" target="_blank" rel="noopener noreferrer"
           class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
           <i data-lucide="send" class="w-3.5 h-3.5"></i>
@@ -1244,6 +1370,17 @@
         `;
       }
       actionsEl.innerHTML = htmlBtns;
+      const topUpBtn = document.getElementById('wa-quick-topup-btn');
+      if (topUpBtn) {
+        topUpBtn.addEventListener('click', () => {
+          document.getElementById('tab-advance').click();
+          const amtInput = document.getElementById('adv-amount');
+          amtInput.value = '500';
+          document.getElementById('adv-note').value = 'Quick Top-Up';
+          amtInput.focus();
+          amtInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      }
       const addNumBtn = document.getElementById('wa-add-numbers-btn');
       if (addNumBtn) {
         addNumBtn.addEventListener('click', () => document.getElementById('btn-edit-names').click());
@@ -1312,6 +1449,8 @@
       const topEntry = Object.entries(cats).sort((a, b) => b[1] - a[1])[0];
       document.getElementById('mrep-top-cat').textContent = topEntry ? `${topEntry[0]} (${formatINR(topEntry[1])})` : 'No Kharch';
 
+      const archCountEl = document.getElementById('count-archives');
+      if (archCountEl) archCountEl.textContent = (state.archives || []).length;
       const cloudBadge = document.getElementById('cloud-badge');
       if (cloudBadge) {
         if (state.syncUrl) {
@@ -1333,9 +1472,19 @@
       renderWhatsAppAlert(calc);
       renderMonthReport(calc, filtered);
 
+      const poolItemsCount = filtered.expenses.filter(e => e.paidBy === 'POOL').length;
+      const pocketItemsCount = filtered.expenses.filter(e => e.paidBy !== 'POOL').length;
+
       document.getElementById('kpi-advance').textContent = formatINR(calc.totalAdvance);
+      document.getElementById('kpi-pool-rem').textContent = calc.poolCashRemaining >= 0
+        ? `Pool cash bacha: ${formatINR(calc.poolCashRemaining)}`
+        : `Pool deficit: ${formatINR(Math.abs(calc.poolCashRemaining))}`;
+      document.getElementById('kpi-pool-spent').textContent = formatINR(calc.poolSpent);
+      document.getElementById('kpi-pool-spent-sub').textContent = `${poolItemsCount} item${poolItemsCount === 1 ? '' : 's'} pool se`;
+      document.getElementById('kpi-pocket-spent').textContent = formatINR(calc.pocketSpent);
+      document.getElementById('kpi-pocket-spent-sub').textContent = `${pocketItemsCount} item${pocketItemsCount === 1 ? '' : 's'} jeb se`;
       document.getElementById('kpi-spent').textContent = formatINR(calc.totalSpent);
-      document.getElementById('kpi-spent-sub').textContent = `${filtered.expenses.length} item${filtered.expenses.length === 1 ? '' : 's'} logged`;
+      document.getElementById('kpi-spent-sub').textContent = `${filtered.expenses.length} item${filtered.expenses.length === 1 ? '' : 's'}`;
       document.getElementById('kpi-avg').textContent = formatINR(calc.totalSpent / 3);
 
       const banner = document.getElementById('status-banner');
@@ -1460,6 +1609,8 @@
       }
 
       document.getElementById('count-expenses').textContent = filtered.expenses.length;
+      document.getElementById('count-pool-exp').textContent = poolItemsCount;
+      document.getElementById('count-pocket-exp').textContent = pocketItemsCount;
       document.getElementById('count-advances').textContent = filtered.advances.length;
 
       renderLogs();
@@ -1474,6 +1625,8 @@
       const { advances: monthAdvs, expenses: monthExps } = getFilteredData();
       const expContainer = document.getElementById('expenses-list');
       const filtered = monthExps.filter(e =>
+        (activeLogTab !== 'pool' || e.paidBy === 'POOL') &&
+        (activeLogTab !== 'pocket' || e.paidBy !== 'POOL') &&
         (filterCat === 'ALL' || e.category === filterCat) &&
         (filterMem === 'ALL' || e.paidBy === filterMem) &&
         (!searchQ || e.title.toLowerCase().includes(searchQ) || e.category.toLowerCase().includes(searchQ))
@@ -1486,17 +1639,27 @@
           const payer = e.paidBy === 'POOL'
             ? 'Common Pool'
             : (state.members.find(m => m.id === e.paidBy)?.name || 'Member') + ' (Jeb Se)';
-          const splitNames = (e.splitAmong || []).map(id => state.members.find(m => m.id === id)?.name).filter(Boolean).join(', ');
+          const splitNames = e.customShares
+            ? state.members.map(m => `${m.name}: ${formatINR(e.customShares[m.id] || 0)}`).join(', ')
+            : (e.splitAmong || []).map(id => state.members.find(m => m.id === id)?.name).filter(Boolean).join(', ');
+          const noteStr = (e.note || '').trim();
+          const noteHtml = noteStr
+            ? (noteStr.startsWith('https://')
+                ? `<p class="text-[11px] mt-0.5"><a href="${escapeHtml(noteStr)}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline font-medium">View Bill / Photo Link &rarr;</a></p>`
+                : `<p class="text-[11px] text-slate-500 mt-0.5 italic">Note: ${escapeHtml(noteStr)}</p>`)
+            : '';
           return `
             <div class="p-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 transition">
               <div class="min-w-0">
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
                   <p class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(e.title)}</p>
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold ${e.paidBy === 'POOL' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'} shrink-0">${e.paidBy === 'POOL' ? 'Advance Pool' : 'Jeb Se'}</span>
                   <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-600 shrink-0">${escapeHtml(e.category)}</span>
                 </div>
                 <p class="text-[11px] text-slate-500 mt-0.5">
                   ${escapeHtml(e.date)} • Paid by <strong class="text-slate-700">${escapeHtml(payer)}</strong> • Split: ${escapeHtml(splitNames)}
                 </p>
+                ${noteHtml}
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 <span class="text-sm font-bold text-slate-900 mr-1">${formatINR(e.amount)}</span>
@@ -1547,6 +1710,42 @@
       const canvas = document.getElementById('expenseChart');
       if (!canvas || typeof Chart === 'undefined') return;
 
+      if (chartInstance) {
+        chartInstance.destroy();
+      }
+
+      const isDark = document.body.classList.contains('dark-mode');
+      const labelColor = isDark ? '#cbd5e1' : '#334155';
+
+      if (chartMode === 'member') {
+        const calc = calculateSettlement();
+        const mNames = state.members.map(m => m.name);
+        const contributed = state.members.map(m => Math.round(calc.memberStats[m.id].totalContributed));
+        const shares = state.members.map(m => Math.round(calc.memberStats[m.id].fairShare));
+        chartInstance = new Chart(canvas, {
+          type: 'bar',
+          data: {
+            labels: mNames,
+            datasets: [
+              { label: 'Total Diya (Adv + Jeb Se)', data: contributed, backgroundColor: '#4f46e5', borderRadius: 6 },
+              { label: 'Fair Share (Hissa)', data: shares, backgroundColor: '#f59e0b', borderRadius: 6 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 }, color: labelColor } }
+            },
+            scales: {
+              x: { ticks: { color: labelColor }, grid: { display: false } },
+              y: { ticks: { color: labelColor, callback: v => '₹' + v }, beginAtZero: true }
+            }
+          }
+        });
+        return;
+      }
+
       const { expenses: monthExps } = getFilteredData();
       const cats = {};
       monthExps.forEach(e => {
@@ -1555,10 +1754,6 @@
 
       const labels = Object.keys(cats);
       const data = Object.values(cats);
-
-      if (chartInstance) {
-        chartInstance.destroy();
-      }
 
       if (labels.length === 0) {
         chartInstance = new Chart(canvas, {
@@ -1626,31 +1821,74 @@
       document.getElementById('tab-expense').classList.replace('tab-active', 'tab-inactive');
     });
 
-    document.getElementById('view-expenses-btn').addEventListener('click', () => {
-      activeLogTab = 'expenses';
-      document.getElementById('expenses-list').classList.remove('hidden');
-      document.getElementById('advances-list').classList.add('hidden');
-      document.getElementById('filter-category').classList.remove('hidden');
-      document.getElementById('search-expense').classList.remove('hidden');
-      document.getElementById('filter-member').classList.remove('hidden');
-      document.getElementById('view-expenses-btn').classList.replace('tab-inactive', 'tab-active');
-      document.getElementById('view-advances-btn').classList.replace('tab-active', 'tab-inactive');
-    });
+    function setLogTab(tab) {
+      activeLogTab = tab;
+      const isAdv = tab === 'advances';
+      document.getElementById('expenses-list').classList.toggle('hidden', isAdv);
+      document.getElementById('advances-list').classList.toggle('hidden', !isAdv);
+      document.getElementById('filter-category').classList.toggle('hidden', isAdv);
+      document.getElementById('search-expense').classList.toggle('hidden', isAdv);
+      document.getElementById('filter-member').classList.toggle('hidden', isAdv);
 
-    document.getElementById('view-advances-btn').addEventListener('click', () => {
-      activeLogTab = 'advances';
-      document.getElementById('advances-list').classList.remove('hidden');
-      document.getElementById('expenses-list').classList.add('hidden');
-      document.getElementById('filter-category').classList.add('hidden');
-      document.getElementById('search-expense').classList.add('hidden');
-      document.getElementById('filter-member').classList.add('hidden');
-      document.getElementById('view-advances-btn').classList.replace('tab-inactive', 'tab-active');
-      document.getElementById('view-expenses-btn').classList.replace('tab-active', 'tab-inactive');
-    });
+      const tabMap = {
+        expenses: 'view-expenses-btn',
+        pool: 'view-pool-exp-btn',
+        pocket: 'view-pocket-exp-btn',
+        advances: 'view-advances-btn'
+      };
+      Object.entries(tabMap).forEach(([k, btnId]) => {
+        const el = document.getElementById(btnId);
+        if (!el) return;
+        if (k === tab) {
+          el.classList.remove('tab-inactive');
+          el.classList.add('tab-active');
+        } else {
+          el.classList.remove('tab-active');
+          el.classList.add('tab-inactive');
+        }
+      });
+      renderLogs();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('view-expenses-btn').addEventListener('click', () => setLogTab('expenses'));
+    document.getElementById('view-pool-exp-btn').addEventListener('click', () => setLogTab('pool'));
+    document.getElementById('view-pocket-exp-btn').addEventListener('click', () => setLogTab('pocket'));
+    document.getElementById('view-advances-btn').addEventListener('click', () => setLogTab('advances'));
 
     document.getElementById('filter-category').addEventListener('change', () => {
       renderLogs();
       if (window.lucide) lucide.createIcons();
+    });
+
+    document.getElementById('split-mode-equal').addEventListener('click', () => {
+      splitMode = 'equal';
+      document.getElementById('exp-split-container').classList.remove('hidden');
+      document.getElementById('exp-custom-split-container').classList.add('hidden');
+      document.getElementById('split-mode-equal').className = 'px-2 py-0.5 rounded-md bg-indigo-600 text-white transition';
+      document.getElementById('split-mode-custom').className = 'px-2 py-0.5 rounded-md text-slate-600 transition';
+    });
+
+    document.getElementById('split-mode-custom').addEventListener('click', () => {
+      splitMode = 'custom';
+      document.getElementById('exp-split-container').classList.add('hidden');
+      document.getElementById('exp-custom-split-container').classList.remove('hidden');
+      document.getElementById('split-mode-custom').className = 'px-2 py-0.5 rounded-md bg-indigo-600 text-white transition';
+      document.getElementById('split-mode-equal').className = 'px-2 py-0.5 rounded-md text-slate-600 transition';
+    });
+
+    document.getElementById('chart-mode-cat').addEventListener('click', () => {
+      chartMode = 'category';
+      document.getElementById('chart-mode-cat').className = 'px-2.5 py-1 rounded-md bg-indigo-600 text-white transition';
+      document.getElementById('chart-mode-mem').className = 'px-2.5 py-1 rounded-md text-slate-600 transition';
+      renderChart();
+    });
+
+    document.getElementById('chart-mode-mem').addEventListener('click', () => {
+      chartMode = 'member';
+      document.getElementById('chart-mode-mem').className = 'px-2.5 py-1 rounded-md bg-indigo-600 text-white transition';
+      document.getElementById('chart-mode-cat').className = 'px-2.5 py-1 rounded-md text-slate-600 transition';
+      renderChart();
     });
 
     document.getElementById('form-expense').addEventListener('submit', (e) => {
@@ -1659,13 +1897,30 @@
       const amount = parseFloat(document.getElementById('exp-amount').value);
       const category = document.getElementById('exp-category').value;
       const paidBy = document.getElementById('exp-paid-by').value;
-      const splitAmong = [...document.querySelectorAll('input[name="split-member"]:checked')].map(el => el.value);
+      const note = (document.getElementById('exp-note')?.value || '').trim();
+      let splitAmong = [...document.querySelectorAll('input[name="split-member"]:checked')].map(el => el.value);
+      let customShares = null;
 
       if (!title || isNaN(amount) || amount <= 0) {
         showToast('Sahi item naam aur amount daalein');
         return;
       }
-      if (splitAmong.length === 0) {
+
+      if (splitMode === 'custom') {
+        customShares = {};
+        let sum = 0;
+        state.members.forEach(m => {
+          const inp = document.querySelector(`[data-custom-share="${m.id}"]`);
+          const val = parseFloat(inp ? inp.value : 0) || 0;
+          customShares[m.id] = val;
+          sum += val;
+        });
+        if (Math.abs(sum - amount) > 1) {
+          showToast(`Custom split ka total (${formatINR(sum)}) amount (${formatINR(amount)}) ke barabar hona chahiye`);
+          return;
+        }
+        splitAmong = state.members.filter(m => customShares[m.id] > 0).map(m => m.id);
+      } else if (splitAmong.length === 0) {
         showToast('Kam se kam 1 roommate select karein');
         return;
       }
@@ -1679,6 +1934,8 @@
         category,
         paidBy,
         splitAmong,
+        customShares,
+        note,
         isoDate,
         date: formatDateTimeLabel(isoDate)
       });
@@ -1817,6 +2074,8 @@
       const btn = e.target.closest('[data-del-expense]');
       if (!btn) return;
       const id = btn.getAttribute('data-del-expense');
+      if (!Array.isArray(state.deletedIds)) state.deletedIds = [];
+      state.deletedIds.push(id);
       state.expenses = state.expenses.filter(item => item.id !== id);
       saveState();
       renderAll();
@@ -1832,6 +2091,8 @@
       const btn = e.target.closest('[data-del-advance]');
       if (!btn) return;
       const id = btn.getAttribute('data-del-advance');
+      if (!Array.isArray(state.deletedIds)) state.deletedIds = [];
+      state.deletedIds.push(id);
       state.advances = state.advances.filter(item => item.id !== id);
       saveState();
       renderAll();
@@ -1913,6 +2174,77 @@
       modalReset.classList.remove('flex');
     };
     document.getElementById('cancel-reset-modal').addEventListener('click', closeResetModal);
+    document.getElementById('btn-archive-reset').addEventListener('click', () => {
+      const calc = calculateSettlement();
+      if (calc.totalAdvance === 0 && calc.totalSpent === 0) {
+        showToast('Archive karne ke liye koi data nahi hai');
+        return;
+      }
+      if (!Array.isArray(state.archives)) state.archives = [];
+      state.archives.push({
+        id: 'arch_' + Date.now(),
+        label: formatDateTimeLabel(nowDateTimeInput()),
+        totalAdvance: calc.totalAdvance,
+        totalSpent: calc.totalSpent,
+        poolSpent: calc.poolSpent,
+        pocketSpent: calc.pocketSpent,
+        itemCount: state.expenses.length
+      });
+      state.advances = [];
+      state.expenses = [];
+      state.settlements = [];
+      saveState();
+      closeResetModal();
+      renderAll();
+      showToast('Cycle archive ho gaya — naya mahina shuru!');
+    });
+
+    const modalArchives = document.getElementById('modal-archives');
+    function renderArchivesList() {
+      const list = document.getElementById('archives-list');
+      const archs = state.archives || [];
+      if (archs.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">Abhi koi archived cycle nahi hai.</p>`;
+        return;
+      }
+      list.innerHTML = archs.slice().reverse().map(a => `
+        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-900">${escapeHtml(a.label)}</span>
+            <button type="button" data-del-archive="${a.id}" class="text-slate-400 hover:text-rose-600">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-[11px] text-slate-600">
+            <div>Advance: <strong class="text-slate-800">${formatINR(a.totalAdvance)}</strong></div>
+            <div>Pool: <strong class="text-emerald-700">${formatINR(a.poolSpent)}</strong></div>
+            <div>Jeb Se: <strong class="text-rose-600">${formatINR(a.pocketSpent)}</strong></div>
+          </div>
+          <p class="text-[11px] text-slate-500">Total Kharch: <strong>${formatINR(a.totalSpent)}</strong> (${a.itemCount || 0} items)</p>
+        </div>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+    document.getElementById('btn-archives-modal').addEventListener('click', () => {
+      renderArchivesList();
+      modalArchives.classList.remove('hidden');
+      modalArchives.classList.add('flex');
+    });
+    document.getElementById('close-archives-modal').addEventListener('click', () => {
+      modalArchives.classList.add('hidden');
+      modalArchives.classList.remove('flex');
+    });
+    document.getElementById('archives-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del-archive]');
+      if (!btn) return;
+      const id = btn.getAttribute('data-del-archive');
+      state.archives = (state.archives || []).filter(a => a.id !== id);
+      saveState();
+      renderArchivesList();
+      renderAll();
+      showToast('Archive delete ho gaya');
+    });
+
     document.getElementById('confirm-reset-btn').addEventListener('click', () => {
       state.advances = [];
       state.expenses = [];
