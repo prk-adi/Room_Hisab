@@ -42,7 +42,8 @@
     body.dark-mode #modal-pwa > div,
     body.dark-mode #modal-edit-entry > div,
     body.dark-mode #modal-recurring > div,
-    body.dark-mode #modal-archives > div {
+    body.dark-mode #modal-archives > div,
+    body.dark-mode #modal-admin > form {
       background-color: #1e293b !important;
       border-color: #334155 !important;
       color: #f1f5f9 !important;
@@ -112,6 +113,7 @@
       [data-del-advance], [data-mark-paid], [data-del-settlement] {
         display: none !important;
       }
+      body:not(.admin-session) #settlement-card { display: none !important; }
       body { background: #ffffff !important; padding: 0 !important; }
       main { max-width: 100% !important; padding: 0 !important; }
       .lg\:col-span-5 > section:first-child { display: none !important; }
@@ -387,14 +389,25 @@
         </section>
 
         <!-- Final Settlement Card -->
-        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4">
+        <section id="settlement-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4">
           <div class="flex items-center justify-between">
             <div>
               <h2 class="text-sm font-bold text-slate-900">Final Hisab (Settlement)</h2>
               <p class="text-xs text-slate-500">Kaun kisko kitna dega — exact calculation</p>
             </div>
-            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700">Auto-Calculated</span>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700">Auto-Calculated</span>
+              <button id="btn-admin-lock" type="button" class="hidden px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Lock</button>
+            </div>
           </div>
+
+          <div id="settlement-lock" class="p-4 rounded-xl border border-amber-200 bg-amber-50/70 text-center space-y-2">
+            <p class="text-sm font-bold text-slate-800">Settlement Admin Only</p>
+            <p id="settlement-lock-message" class="text-xs text-slate-600">Admin PIN daal kar settlement dekhein.</p>
+            <button id="btn-admin-access" type="button" class="px-4 py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">Admin Login</button>
+          </div>
+
+          <div id="settlement-admin-content" class="hidden space-y-4">
 
           <!-- Per-member summary cards -->
           <div id="member-summary-list" class="space-y-2.5">
@@ -411,6 +424,7 @@
               <h4 class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Paid / Settled</h4>
               <div id="settled-list" class="space-y-1.5"></div>
             </div>
+          </div>
           </div>
         </section>
       </div>
@@ -803,6 +817,24 @@
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
 
+  <!-- Admin PIN Modal -->
+  <div id="modal-admin" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-[60] hidden items-center justify-center p-4">
+    <form id="form-admin-pin" class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="admin-modal-title" class="text-base font-bold text-slate-900">Admin Login</h3>
+        <button id="close-admin-modal" type="button" class="text-slate-400 hover:text-slate-600" aria-label="Close">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p id="admin-modal-hint" class="text-xs text-slate-500"></p>
+      <input id="admin-pin" type="password" inputmode="numeric" pattern="[0-9]{4,12}" minlength="4" maxlength="12" required autocomplete="current-password" placeholder="4–12 digit PIN"
+        class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <input id="admin-pin-confirm" type="password" inputmode="numeric" pattern="[0-9]{4,12}" minlength="4" maxlength="12" autocomplete="new-password" placeholder="Confirm PIN"
+        class="hidden w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700">Continue</button>
+    </form>
+  </div>
+
   <script>
     const STORAGE_KEY = 'room_hisab_v1';
 
@@ -810,6 +842,7 @@
       lowAlertThreshold: 200,
       syncUrl: 'https://room-hisab-7319f-default-rtdb.firebaseio.com/room_hisab.json',
       selectedMonth: 'ALL',
+      adminPinHash: '0932f0b53f46c37d25727e541a5b179c15203a3b23e01aa1d45b088188d20310',
       members: [
         { id: 'm0', name: 'Aditya', phone: '' },
         { id: 'm1', name: 'Dhirendra', phone: '' },
@@ -826,13 +859,43 @@
       ]
     };
 
+    function isValidAdminPinHash(value) {
+      return typeof value === 'string' && /^[a-f0-9]{64}$/i.test(value);
+    }
+
     let state = loadState();
+    if (!isValidAdminPinHash(state.adminPinHash)) state.adminPinHash = DEFAULT_STATE.adminPinHash;
     let chartInstance = null;
     let activeEntryTab = 'expense';
     let activeLogTab = 'expenses';
     let splitMode = 'equal';
     let chartMode = 'category';
     let deferredPrompt = null;
+    let adminUnlocked = false;
+
+    async function hashAdminPin(pin) {
+      const bytes = new TextEncoder().encode(pin);
+      const digest = await crypto.subtle.digest('SHA-256', bytes);
+      return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function renderAdminAccess() {
+      const locked = document.getElementById('settlement-lock');
+      const content = document.getElementById('settlement-admin-content');
+      if (!locked || !content) return;
+      locked.classList.toggle('hidden', adminUnlocked);
+      content.classList.toggle('hidden', !adminUnlocked);
+      const message = document.getElementById('settlement-lock-message');
+      const button = document.getElementById('btn-admin-access');
+      if (message) message.textContent = state.adminPinHash
+        ? 'Admin PIN daal kar settlement dekhein.'
+        : 'Pehli baar admin device par 4–12 digit PIN set karein.';
+      if (button) button.textContent = state.adminPinHash ? 'Admin Login' : 'Set Admin PIN';
+      document.getElementById('btn-copy-summary')?.classList.toggle('hidden', !adminUnlocked);
+      document.getElementById('btn-print-slip')?.classList.toggle('hidden', !adminUnlocked);
+      document.getElementById('btn-admin-lock')?.classList.toggle('hidden', !adminUnlocked);
+      document.body.classList.toggle('admin-session', adminUnlocked);
+    }
 
     function initPWA() {
       try {
@@ -984,6 +1047,7 @@
         const data = await res.json();
         if (data && Array.isArray(data.members) && data.members.length === 3) {
           const url = state.syncUrl;
+          if (!isValidAdminPinHash(data.adminPinHash)) data.adminPinHash = DEFAULT_STATE.adminPinHash;
           state = data;
           state.syncUrl = url;
           saveState(true);
@@ -1470,6 +1534,7 @@
     }
 
     function renderAll() {
+      renderAdminAccess();
       renderMonthOptions();
       renderSelectors();
       const filtered = getFilteredData();
@@ -2262,6 +2327,10 @@
     });
 
     document.getElementById('btn-copy-summary').addEventListener('click', () => {
+      if (!adminUnlocked) {
+        showToast('Settlement dekhne ke liye admin login karein');
+        return;
+      }
       const calc = calculateSettlement();
       const lines = [
         `*RoomHisab Summary*`,
@@ -2322,10 +2391,12 @@
     });
 
     document.getElementById('btn-print-slip').addEventListener('click', () => {
+      if (!adminUnlocked) return;
       window.print();
     });
 
     document.getElementById('settlement-steps').addEventListener('click', (e) => {
+      if (!adminUnlocked) return;
       const btn = e.target.closest('[data-mark-paid]');
       if (!btn) return;
       const fromId = btn.getAttribute('data-from');
@@ -2348,6 +2419,7 @@
     });
 
     document.getElementById('settled-list').addEventListener('click', (e) => {
+      if (!adminUnlocked) return;
       const btn = e.target.closest('[data-del-settlement]');
       if (!btn) return;
       const id = btn.getAttribute('data-del-settlement');
@@ -2433,6 +2505,7 @@
             parsed.recurringBills = Array.isArray(parsed.recurringBills) ? parsed.recurringBills : [];
             parsed.advances = Array.isArray(parsed.advances) ? parsed.advances : [];
             parsed.expenses = Array.isArray(parsed.expenses) ? parsed.expenses : [];
+            if (!isValidAdminPinHash(parsed.adminPinHash)) parsed.adminPinHash = DEFAULT_STATE.adminPinHash;
             state = parsed;
             // A backup file must not silently redirect cloud sync or overwrite a cloud database.
             state.syncUrl = currentSyncUrl || '';
@@ -2478,6 +2551,60 @@
       if (icon) icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
       if (window.lucide) lucide.createIcons();
     }
+
+    const modalAdmin = document.getElementById('modal-admin');
+    const closeAdminModal = () => {
+      modalAdmin.classList.add('hidden');
+      modalAdmin.classList.remove('flex');
+      document.getElementById('form-admin-pin').reset();
+    };
+    document.getElementById('btn-admin-access').addEventListener('click', () => {
+      const isSetup = !state.adminPinHash;
+      document.getElementById('admin-modal-title').textContent = isSetup ? 'Set Admin PIN' : 'Admin Login';
+      document.getElementById('admin-modal-hint').textContent = isSetup
+        ? 'Aditya ke device par 4–12 digit PIN banayein. Is PIN ko roommates ke saath share na karein.'
+        : 'Settlement access ke liye admin PIN enter karein.';
+      document.getElementById('admin-pin-confirm').classList.toggle('hidden', !isSetup);
+      document.getElementById('admin-pin').autocomplete = isSetup ? 'new-password' : 'current-password';
+      modalAdmin.classList.remove('hidden');
+      modalAdmin.classList.add('flex');
+      document.getElementById('admin-pin').focus();
+    });
+    document.getElementById('close-admin-modal').addEventListener('click', closeAdminModal);
+    document.getElementById('btn-admin-lock').addEventListener('click', () => {
+      adminUnlocked = false;
+      renderAll();
+      showToast('Admin session lock ho gaya');
+    });
+    document.getElementById('form-admin-pin').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pin = document.getElementById('admin-pin').value;
+      const isSetup = !state.adminPinHash;
+      if (!/^[0-9]{4,12}$/.test(pin)) {
+        showToast('PIN 4 se 12 digits ka hona chahiye');
+        return;
+      }
+      try {
+        const hash = await hashAdminPin(pin);
+        if (isSetup) {
+          if (pin !== document.getElementById('admin-pin-confirm').value) {
+            showToast('PIN match nahi hua');
+            return;
+          }
+          state.adminPinHash = hash;
+          saveState();
+        } else if (hash !== state.adminPinHash) {
+          showToast('PIN galat hai');
+          return;
+        }
+        adminUnlocked = true;
+        closeAdminModal();
+        renderAll();
+        showToast('Admin settlement unlock ho gaya');
+      } catch (err) {
+        showToast('PIN login ke liye secure HTTPS connection zaroori hai');
+      }
+    });
 
     const modalRecurring = document.getElementById('modal-recurring');
     function renderRecurringList() {
