@@ -992,6 +992,13 @@
       return [...map.values()];
     }
 
+    function recordDeletedIds(ids) {
+      if (!Array.isArray(state.deletedIds)) state.deletedIds = [];
+      const deleted = new Set(state.deletedIds);
+      ids.filter(Boolean).forEach(id => deleted.add(id));
+      state.deletedIds = [...deleted].slice(-200);
+    }
+
     async function pushToCloud() {
       if (!state.syncUrl) return;
       const pill = document.getElementById('sync-status-pill');
@@ -2263,6 +2270,7 @@
       });
       state.advances = [];
       state.expenses = [];
+      recordDeletedIds((state.settlements || []).map(s => s.id));
       state.settlements = [];
       saveState();
       closeResetModal();
@@ -2319,6 +2327,7 @@
     document.getElementById('confirm-reset-btn').addEventListener('click', () => {
       state.advances = [];
       state.expenses = [];
+      recordDeletedIds((state.settlements || []).map(s => s.id));
       state.settlements = [];
       saveState();
       closeResetModal();
@@ -2424,6 +2433,7 @@
       if (!btn) return;
       const id = btn.getAttribute('data-del-settlement');
       state.settlements = (state.settlements || []).filter(s => s.id !== id);
+      recordDeletedIds([id]);
       saveState();
       renderAll();
       showToast('Settlement undo ho gaya');
