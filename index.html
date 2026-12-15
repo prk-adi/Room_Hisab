@@ -48,6 +48,10 @@
       border-color: #334155 !important;
       color: #f1f5f9 !important;
     }
+    body.dark-mode #more-menu-panel {
+      background-color: #1e293b !important;
+      border-color: #334155 !important;
+    }
     body.dark-mode .bg-slate-50,
     body.dark-mode .bg-slate-50\/70,
     body.dark-mode .bg-slate-100 {
@@ -134,7 +138,7 @@
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-1.5">
+      <div class="flex items-center gap-1.5">
         <select id="month-filter" title="Filter by Month"
           class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 focus:outline-none">
           <option value="ALL">All Months</option>
@@ -144,30 +148,30 @@
           <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
           <span>Sync &amp; Share</span>
         </button>
-        <button id="btn-install-pwa" type="button"
-          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition">
-          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Install App</span>
-        </button>
         <button id="btn-copy-summary" type="button"
           class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">
           <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Copy WhatsApp Hisab</span>
+          <span class="hidden sm:inline">WhatsApp Hisab</span>
         </button>
-        <button id="btn-edit-names" type="button"
-          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-          <i data-lucide="users" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Edit Names</span>
-        </button>
-        <button id="btn-dark-mode" type="button" title="Toggle Dark Mode"
-          class="inline-flex items-center justify-center p-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-          <i id="dark-mode-icon" data-lucide="moon" class="w-4 h-4"></i>
-        </button>
-        <button id="btn-reset-modal" type="button"
-          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
-          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">New Cycle</span>
-        </button>
+        <details id="more-menu" class="relative">
+          <summary aria-label="More options" class="list-none cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            <i data-lucide="ellipsis" class="w-4 h-4"></i><span class="hidden sm:inline">More</span>
+          </summary>
+          <div id="more-menu-panel" class="absolute right-0 top-full mt-2 z-40 w-48 p-1.5 rounded-xl border border-slate-200 bg-white shadow-lg space-y-1">
+            <button id="btn-install-pwa" type="button" class="w-full inline-flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100">
+              <i data-lucide="smartphone" class="w-4 h-4"></i>Install App
+            </button>
+            <button id="btn-edit-names" type="button" class="w-full inline-flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100">
+              <i data-lucide="users" class="w-4 h-4"></i>Edit Names
+            </button>
+            <button id="btn-dark-mode" type="button" class="w-full inline-flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100">
+              <i id="dark-mode-icon" data-lucide="moon" class="w-4 h-4"></i><span id="dark-mode-label">Dark mode</span>
+            </button>
+            <button id="btn-reset-modal" type="button" class="w-full inline-flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-rose-700 hover:bg-rose-50">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>New Cycle
+            </button>
+          </div>
+        </details>
       </div>
     </div>
   </header>
@@ -185,7 +189,7 @@
         </div>
       </div>
       <div class="text-left sm:text-right shrink-0">
-        <span class="text-[11px] uppercase tracking-wider font-semibold opacity-75 block">Pool Status</span>
+        <span class="text-[11px] uppercase tracking-wider font-semibold opacity-75 block">Pool balance</span>
         <span id="banner-amount" class="text-xl font-extrabold"></span>
       </div>
     </div>
@@ -198,7 +202,7 @@
         </div>
         <div>
           <h3 id="wa-bar-title" class="text-sm font-bold text-emerald-950">Advance ₹200 se kam ho gaya!</h3>
-          <p id="wa-bar-desc" class="text-xs text-emerald-800 mt-0.5">Roommates ko WhatsApp par reminder bhejein taaki naya advance pool ho sake.</p>
+          <p id="wa-bar-desc" class="text-xs text-emerald-800 mt-0.5">Naya advance jama karne ke liye reminder bhejein.</p>
         </div>
       </div>
       <div id="wa-bar-actions" class="flex flex-wrap items-center gap-2 shrink-0">
@@ -210,18 +214,18 @@
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-500">Total Advance Pool</span>
+          <span class="text-xs font-medium text-slate-500">Advance pool</span>
           <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
             <i data-lucide="piggy-bank" class="w-4 h-4"></i>
           </span>
         </div>
         <p id="kpi-advance" class="text-2xl font-bold text-slate-900 mt-1.5">₹0</p>
-        <p id="kpi-pool-rem" class="text-xs text-slate-500 mt-1">Pool bacha: ₹0</p>
+          <p id="kpi-pool-rem" class="text-xs text-slate-500 mt-1">Balance: ₹0</p>
       </div>
 
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-500">Advance Pool Se Kharch</span>
+          <span class="text-xs font-medium text-slate-500">Pool spend</span>
           <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
             <i data-lucide="wallet" class="w-4 h-4"></i>
           </span>
@@ -232,7 +236,7 @@
 
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-500">Jeb Se Kharch (Pocket)</span>
+          <span class="text-xs font-medium text-slate-500">Out of pocket</span>
           <span class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
             <i data-lucide="credit-card" class="w-4 h-4"></i>
           </span>
@@ -243,13 +247,13 @@
 
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-500">Total Kharch &amp; Hissa</span>
+          <span class="text-xs font-medium text-slate-500">Total spend</span>
           <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
             <i data-lucide="divide" class="w-4 h-4"></i>
           </span>
         </div>
         <p id="kpi-spent" class="text-2xl font-bold text-slate-900 mt-1.5">₹0</p>
-        <p id="kpi-avg-sub" class="text-xs text-slate-500 mt-1">Per person: <strong id="kpi-avg">₹0</strong> (<span id="kpi-spent-sub">0 items</span>)</p>
+          <p id="kpi-avg-sub" class="text-xs text-slate-500 mt-1">Per person <strong id="kpi-avg">₹0</strong> · <span id="kpi-spent-sub">0 items</span></p>
       </div>
     </section>
 
@@ -262,7 +266,7 @@
           <div class="p-3 bg-slate-50 border-b border-slate-200 flex gap-2">
             <button id="tab-expense" type="button" class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition tab-active flex items-center justify-center gap-1.5">
               <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
-              Add Kharch (Expense)
+              Kharch
             </button>
             <button id="tab-advance" type="button" class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition tab-inactive flex items-center justify-center gap-1.5">
               <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
@@ -273,7 +277,7 @@
           <!-- Expense Form -->
           <form id="form-expense" class="p-4 space-y-3.5">
             <div>
-              <label for="exp-title" class="block text-xs font-semibold text-slate-700 mb-1">Saman / Item Name</label>
+              <label for="exp-title" class="block text-xs font-semibold text-slate-700 mb-1">Item</label>
               <input id="exp-title" type="text" required placeholder="e.g., Sabzi, Rashan, Dudh, Gas"
                 class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               <div id="quick-presets" class="flex flex-wrap gap-1.5 mt-2">
@@ -306,13 +310,13 @@
             </div>
 
             <div>
-              <label for="exp-datetime" class="block text-xs font-semibold text-slate-700 mb-1">Kab Kharch Hua? (Date &amp; Time)</label>
+              <label for="exp-datetime" class="block text-xs font-semibold text-slate-700 mb-1">Date &amp; time</label>
               <input id="exp-datetime" type="datetime-local" required
                 class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
 
             <div>
-              <label for="exp-paid-by" class="block text-xs font-semibold text-slate-700 mb-1">Paise Kaha Se Diye? (Paid From)</label>
+              <label for="exp-paid-by" class="block text-xs font-semibold text-slate-700 mb-1">Paid by</label>
               <select id="exp-paid-by"
                 class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 <!-- Populated dynamically -->
@@ -320,12 +324,11 @@
               <div id="quick-payers" class="flex flex-wrap gap-1.5 mt-2">
                 <!-- Populated dynamically -->
               </div>
-              <p class="text-[11px] text-slate-500 mt-1">1-tap mein choose karein: Common Pool se diya ya aapne (Aditya) jeb se.</p>
             </div>
 
             <div>
               <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-semibold text-slate-700">Split Between (Kis-kis ka hissa?)</span>
+                <span class="text-xs font-semibold text-slate-700">Split between</span>
                 <div class="flex rounded-lg bg-slate-100 p-0.5 text-[11px] font-semibold">
                   <button type="button" id="split-mode-equal" class="px-2 py-0.5 rounded-md bg-indigo-600 text-white transition">Equal</button>
                   <button type="button" id="split-mode-custom" class="px-2 py-0.5 rounded-md text-slate-600 transition">Custom ₹</button>
@@ -340,7 +343,7 @@
             </div>
 
             <div>
-              <label for="exp-note" class="block text-xs font-semibold text-slate-700 mb-1">Bill Note / Photo Link (Optional)</label>
+              <label for="exp-note" class="block text-xs font-semibold text-slate-700 mb-1">Note or bill link (optional)</label>
               <input id="exp-note" type="text" placeholder="e.g., D-Mart bill ya Drive link"
                 class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
@@ -348,14 +351,14 @@
             <button type="submit"
               class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
               <i data-lucide="plus" class="w-4 h-4"></i>
-              Save Kharch
+              Save Expense
             </button>
           </form>
 
           <!-- Advance Form (hidden by default) -->
           <form id="form-advance" class="p-4 space-y-3.5 hidden">
             <div>
-              <label for="adv-member" class="block text-xs font-semibold text-slate-700 mb-1">Kisne Advance Diya?</label>
+              <label for="adv-member" class="block text-xs font-semibold text-slate-700 mb-1">Roommate</label>
               <select id="adv-member"
                 class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 <!-- Populated dynamically -->
@@ -363,13 +366,13 @@
             </div>
 
             <div>
-              <label for="adv-amount" class="block text-xs font-semibold text-slate-700 mb-1">Advance Amount (₹)</label>
+              <label for="adv-amount" class="block text-xs font-semibold text-slate-700 mb-1">Amount (₹)</label>
               <input id="adv-amount" type="number" min="1" step="any" required placeholder="e.g., 1500"
                 class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
 
             <div>
-              <label for="adv-datetime" class="block text-xs font-semibold text-slate-700 mb-1">Kab Advance Mila? (Date &amp; Time)</label>
+              <label for="adv-datetime" class="block text-xs font-semibold text-slate-700 mb-1">Date &amp; time</label>
               <input id="adv-datetime" type="datetime-local" required
                 class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
@@ -392,8 +395,7 @@
         <section id="settlement-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4">
           <div class="flex items-center justify-between">
             <div>
-              <h2 class="text-sm font-bold text-slate-900">Final Hisab (Settlement)</h2>
-              <p class="text-xs text-slate-500">Kaun kisko kitna dega — exact calculation</p>
+              <h2 class="text-sm font-bold text-slate-900">Settlement</h2>
             </div>
             <div class="flex items-center gap-2">
               <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700">Auto-Calculated</span>
@@ -402,9 +404,9 @@
           </div>
 
           <div id="settlement-lock" class="p-4 rounded-xl border border-amber-200 bg-amber-50/70 text-center space-y-2">
-            <p class="text-sm font-bold text-slate-800">Settlement Admin Only</p>
+            <p class="text-sm font-bold text-slate-800">Admin only</p>
             <p id="settlement-lock-message" class="text-xs text-slate-600">Admin PIN daal kar settlement dekhein.</p>
-            <button id="btn-admin-access" type="button" class="px-4 py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">Admin Login</button>
+            <button id="btn-admin-access" type="button" class="px-4 py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">Unlock</button>
           </div>
 
           <div id="settlement-admin-content" class="hidden space-y-4">
@@ -435,8 +437,7 @@
         <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
-              <h2 class="text-sm font-bold text-slate-900">Month-End Report (<span id="month-report-title">All Months</span>)</h2>
-              <p class="text-xs text-slate-500">Is mahine ka poora kharch, top category aur saving status</p>
+              <h2 class="text-sm font-bold text-slate-900">Monthly summary · <span id="month-report-title">All Months</span></h2>
             </div>
             <div class="flex items-center gap-2">
               <button id="btn-archives-modal" type="button"
@@ -449,7 +450,7 @@
                 <i data-lucide="printer" class="w-3 h-3"></i>
                 <span>Print / PDF Slip</span>
               </button>
-              <span id="sync-status-pill" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Saved on Device</span>
+              <span id="sync-status-pill" title="Auto-sync every 15 seconds" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">On device</span>
             </div>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -476,8 +477,7 @@
         <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
-              <h2 class="text-sm font-bold text-slate-900">Kharch Breakdown</h2>
-              <p class="text-xs text-slate-500">Category Spending &amp; Roommate Comparison</p>
+              <h2 class="text-sm font-bold text-slate-900">Spending</h2>
             </div>
             <div class="flex items-center gap-2">
               <div class="flex rounded-lg bg-slate-100 p-0.5 text-[11px] font-semibold">
@@ -501,20 +501,20 @@
           <div class="p-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap gap-1.5">
               <button id="view-expenses-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold tab-active transition">
-                Kharch List (<span id="count-expenses">0</span>)
+                Expenses (<span id="count-expenses">0</span>)
               </button>
               <button id="view-pool-exp-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold tab-inactive transition">
-                Pool Se (<span id="count-pool-exp">0</span>)
+                Pool (<span id="count-pool-exp">0</span>)
               </button>
               <button id="view-pocket-exp-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold tab-inactive transition">
-                Jeb Se (<span id="count-pocket-exp">0</span>)
+                Pocket (<span id="count-pocket-exp">0</span>)
               </button>
               <button id="view-advances-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold tab-inactive transition">
-                Advance List (<span id="count-advances">0</span>)
+                Advances (<span id="count-advances">0</span>)
               </button>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <input id="search-expense" type="search" placeholder="Search saman..."
+              <input id="search-expense" type="search" placeholder="Search expenses..."
                 class="w-28 sm:w-36 px-2.5 py-1.5 rounded-lg text-xs border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               <select id="filter-member" class="px-2.5 py-1.5 rounded-lg text-xs border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none">
                 <option value="ALL">All Payers</option>
@@ -542,15 +542,11 @@
     </div>
   </main>
 
-  <footer class="max-w-6xl mx-auto px-4 mt-8 pt-4 border-t border-slate-200 text-center text-xs text-slate-500">
-    Developed by <strong class="text-slate-700">Aditya Gulshan</strong> &bull; RoomHisab
-  </footer>
-
   <!-- Edit Names & WhatsApp Modal -->
   <div id="modal-names" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">Roommates &amp; WhatsApp Alert Settings</h3>
+        <h3 class="text-base font-bold text-slate-900">Roommates &amp; Alerts</h3>
         <button id="close-names-modal" type="button" class="text-slate-400 hover:text-slate-600">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
@@ -589,7 +585,6 @@
         <div>
           <label for="alert-threshold" class="block text-xs font-semibold text-slate-600 mb-1">Low Advance Alert Limit (₹)</label>
           <input id="alert-threshold" type="number" min="0" step="10" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
-          <p class="text-[11px] text-slate-500 mt-1">Isse kam advance bachne par WhatsApp alert trigger hoga (Default: ₹200).</p>
         </div>
         <div class="flex gap-2 pt-2">
           <button type="button" id="cancel-names-modal" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Cancel</button>
@@ -654,8 +649,8 @@
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold text-slate-900">Roommates Sync &amp; Publish</h3>
-          <p class="text-xs text-slate-500">Teeno roommates ke phone par ek jaisa data dikhane ke liye</p>
+          <h3 class="text-base font-bold text-slate-900">Sync &amp; Share</h3>
+          <p class="text-xs text-slate-500">Same data on all phones</p>
         </div>
         <button id="close-sync-modal" type="button" class="text-slate-400 hover:text-slate-600">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -665,31 +660,31 @@
       <!-- Method 1: Live Cloud Sync -->
       <div class="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-200 space-y-2.5">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-indigo-950">1. Live Cloud Sync (Auto-Update)</span>
+          <span class="text-xs font-bold text-indigo-950">Cloud sync</span>
           <span id="cloud-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Connected</span>
         </div>
-        <p class="text-[11px] text-indigo-900">Teeno roommates ka data automatically cloud se sync hota rehta hai.</p>
+        <p class="text-[11px] text-indigo-900">Auto-sync every 15 seconds. Use the same URL on each phone.</p>
         <div class="flex gap-2">
-          <button id="btn-pull-sync" type="button" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">Refresh Data</button>
-          <button id="btn-save-sync-url" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-100">Save &amp; Sync Now</button>
+          <button id="btn-pull-sync" type="button" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">Sync now</button>
+          <button id="btn-save-sync-url" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-100">Save URL</button>
         </div>
         <details class="pt-1">
-          <summary class="text-[11px] font-semibold text-indigo-800 cursor-pointer select-none">Advanced: Sync Settings</summary>
-          <input id="sync-url-input" type="password" placeholder="Cloud Sync Endpoint"
+          <summary class="text-[11px] font-semibold text-indigo-800 cursor-pointer select-none">Sync URL</summary>
+          <input id="sync-url-input" type="url" placeholder="Firebase database .json URL"
             class="mt-2 w-full px-3 py-2 text-xs rounded-xl border border-indigo-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </details>
       </div>
 
       <!-- Method 2: Instant Share Link -->
       <div class="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-2">
-        <span class="text-xs font-bold text-emerald-950 block">2. Instant Share Link (Bina Server)</span>
-        <p class="text-[11px] text-emerald-900">Current data ke saath ek link copy karein aur roommates ko WhatsApp par bhejein — link kholte hi unke phone mein yahi data load ho jayega.</p>
-        <button id="btn-copy-share-link" type="button" class="w-full py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700">Copy Live Data Link</button>
+        <span class="text-xs font-bold text-emerald-950 block">Share link</span>
+        <p class="text-[11px] text-emerald-900">Link mein current data hoga. Jiske paas link hai, woh data dekh sakta hai.</p>
+        <button id="btn-copy-share-link" type="button" class="w-full py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700">Copy link</button>
       </div>
 
       <!-- Method 3: JSON Backup / Restore & CSV Export -->
       <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-        <span class="text-xs font-bold text-slate-800 block">3. Backup / Restore &amp; Excel CSV</span>
+        <span class="text-xs font-bold text-slate-800 block">Backup &amp; export</span>
         <div class="grid grid-cols-3 gap-2">
           <button id="btn-export-csv" type="button" class="py-2 rounded-xl text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800">Export CSV</button>
           <button id="btn-export-json" type="button" class="py-2 rounded-xl text-xs font-semibold bg-slate-800 text-white hover:bg-slate-900">Download Backup</button>
@@ -706,17 +701,13 @@
   <div id="modal-pwa" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-3.5">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">Phone App (PWA) Install Karein</h3>
+          <h3 class="text-base font-bold text-slate-900">Install RoomHisab</h3>
         <button id="close-pwa-modal" type="button" class="text-slate-400 hover:text-slate-600">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <p class="text-xs text-slate-600">Jab aap is website ko HTTPS (GitHub Pages, Netlify, ya Vercel) par publish karenge, toh yeh phone mein app ki tarah install ho jayegi:</p>
-      <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
-        <li><strong>Android (Chrome):</strong> Menu (⋮) &rarr; <em>Add to Home screen / Install app</em></li>
-        <li><strong>iPhone (Safari):</strong> Share button &rarr; <em>Add to Home Screen</em></li>
-      </ul>
-      <button id="close-pwa-btn" type="button" class="w-full py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">Samajh Gaya</button>
+      <p class="text-xs text-slate-600">Browser menu se <strong>Add to Home Screen</strong> chunein.</p>
+      <button id="close-pwa-btn" type="button" class="w-full py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">Done</button>
     </div>
   </div>
 
@@ -757,8 +748,7 @@
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold text-slate-900">Monthly Fixed Bills (Recurring)</h3>
-          <p class="text-xs text-slate-500">Room Rent, WiFi, Maid jaise fixed kharch 1-click mein add karein</p>
+          <h3 class="text-base font-bold text-slate-900">Fixed bills</h3>
         </div>
         <button id="close-recurring-modal" type="button" class="text-slate-400 hover:text-slate-600">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -769,9 +759,9 @@
         <!-- Populated dynamically -->
       </div>
 
-      <button id="btn-add-all-recurring" type="button"
+        <button id="btn-add-all-recurring" type="button"
         class="w-full py-2.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition">
-        + Add All Fixed Bills to Current Month
+        Add all bills this month
       </button>
 
       <form id="form-add-recurring" class="pt-3 border-t border-slate-200 space-y-2.5">
@@ -801,8 +791,7 @@
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4 max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold text-slate-900">Archived Months History</h3>
-          <p class="text-xs text-slate-500">Purane close kiye gaye cycles ka record</p>
+          <h3 class="text-base font-bold text-slate-900">Archives</h3>
         </div>
         <button id="close-archives-modal" type="button" class="text-slate-400 hover:text-slate-600">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -987,9 +976,35 @@
         if (item && item.id && !deletedSet.has(item.id)) map.set(item.id, item);
       });
       (localArr || []).forEach(item => {
-        if (item && item.id && !deletedSet.has(item.id)) map.set(item.id, item);
+        if (!item || !item.id || deletedSet.has(item.id)) return;
+        const cloudItem = map.get(item.id);
+        const localUpdated = Date.parse(item.updatedAt || '') || 0;
+        const cloudUpdated = Date.parse(cloudItem?.updatedAt || '') || 0;
+        if (!cloudItem || localUpdated >= cloudUpdated) map.set(item.id, item);
       });
       return [...map.values()];
+    }
+
+    function mergeCloudState(local, cloud) {
+      const deleted = new Set([...(local.deletedIds || []), ...(cloud.deletedIds || [])]);
+      return {
+        ...cloud,
+        ...local,
+        deletedIds: [...deleted].slice(-200),
+        advances: mergeById(local.advances, cloud.advances, deleted),
+        expenses: mergeById(local.expenses, cloud.expenses, deleted),
+        settlements: mergeById(local.settlements, cloud.settlements, deleted),
+        archives: mergeById(local.archives, cloud.archives, deleted),
+        recurringBills: mergeById(local.recurringBills, cloud.recurringBills, deleted)
+      };
+    }
+
+    function stableStringify(value) {
+      if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`;
+      if (value && typeof value === 'object') {
+        return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${stableStringify(value[key])}`).join(',')}}`;
+      }
+      return JSON.stringify(value);
     }
 
     function recordDeletedIds(ids) {
@@ -999,47 +1014,73 @@
       state.deletedIds = [...deleted].slice(-200);
     }
 
+    let cloudSyncPromise = null;
+    let cloudSyncQueued = false;
+    let cloudSyncSuccessful = false;
+
     async function pushToCloud() {
       if (!state.syncUrl) return;
+      if (cloudSyncPromise) {
+        cloudSyncQueued = true;
+        await cloudSyncPromise;
+        return;
+      }
+      cloudSyncPromise = (async () => {
+        do {
+          cloudSyncQueued = false;
+          await performCloudSync();
+        } while (cloudSyncQueued);
+      })();
+      try {
+        await cloudSyncPromise;
+      } finally {
+        cloudSyncPromise = null;
+      }
+    }
+
+    async function performCloudSync() {
+      if (!state.syncUrl) return;
       const pill = document.getElementById('sync-status-pill');
+      cloudSyncSuccessful = false;
       try {
         if (pill) pill.textContent = 'Syncing...';
         let payload = state;
-        try {
-          const getRes = await fetch(state.syncUrl);
-          if (getRes.ok) {
-            const cloud = await getRes.json();
-            if (cloud && Array.isArray(cloud.members) && cloud.members.length === 3) {
-              const delSet = new Set([...(state.deletedIds || []), ...(cloud.deletedIds || [])]);
-              payload = {
-                ...cloud,
-                ...state,
-                deletedIds: [...delSet].slice(-200),
-                advances: mergeById(state.advances, cloud.advances, delSet),
-                expenses: mergeById(state.expenses, cloud.expenses, delSet),
-                settlements: mergeById(state.settlements, cloud.settlements, delSet),
-                archives: mergeById(state.archives, cloud.archives, delSet),
-                recurringBills: mergeById(state.recurringBills, cloud.recurringBills, delSet)
-              };
-              state = payload;
-              saveState(true);
-              renderAll();
-            }
+        const getRes = await fetch(state.syncUrl);
+        if (!getRes.ok) throw new Error('Cloud read failed');
+        const cloudData = await getRes.json();
+        let cloudForMerge = cloudData;
+        if (cloudData !== null) {
+          if (!Array.isArray(cloudData.members) || cloudData.members.length !== 3) {
+            throw new Error('Cloud data format is invalid');
           }
-        } catch (mergeErr) {}
+          if (!isValidAdminPinHash(cloudData.adminPinHash)) {
+            cloudForMerge = { ...cloudData, adminPinHash: DEFAULT_STATE.adminPinHash };
+          }
+          const previousState = stableStringify(state);
+          payload = mergeCloudState(state, cloudForMerge);
+          if (stableStringify(payload) !== previousState) {
+            state = payload;
+            saveState(true);
+            renderAll();
+          }
+        }
 
-        const res = await fetch(state.syncUrl, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        if (res.ok && pill) {
-          pill.textContent = 'Cloud Synced';
+        if (cloudData === null || stableStringify(payload) !== stableStringify(cloudData)) {
+          const res = await fetch(state.syncUrl, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('Cloud write failed');
+        }
+        cloudSyncSuccessful = true;
+        if (pill) {
+          pill.textContent = 'Synced';
           pill.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700';
         }
       } catch (e) {
         if (pill) {
-          pill.textContent = 'Saved Locally (Sync Error)';
+          pill.textContent = 'Sync error';
           pill.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700';
         }
       }
@@ -1052,23 +1093,49 @@
         const res = await fetch(state.syncUrl);
         if (!res.ok) throw new Error('Fetch failed');
         const data = await res.json();
-        if (data && Array.isArray(data.members) && data.members.length === 3) {
+        if (data === null) {
+          await pushToCloud();
+          if (showMsg) showToast(cloudSyncSuccessful ? 'Cloud data sync ho gaya!' : 'Cloud sync fail hua');
+        } else if (Array.isArray(data.members) && data.members.length === 3) {
           const url = state.syncUrl;
           if (!isValidAdminPinHash(data.adminPinHash)) data.adminPinHash = DEFAULT_STATE.adminPinHash;
-          state = data;
+          state = mergeCloudState(state, data);
           state.syncUrl = url;
           saveState(true);
           renderAll();
+          await pushToCloud();
           if (pill) {
-            pill.textContent = 'Cloud Synced';
-            pill.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700';
+            pill.textContent = cloudSyncSuccessful ? 'Synced' : 'Sync error';
+            pill.className = cloudSyncSuccessful
+              ? 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700'
+              : 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700';
           }
-          if (showMsg) showToast('Cloud se latest data aa gaya!');
+          if (showMsg) showToast(cloudSyncSuccessful
+            ? 'Cloud data sync ho gaya!'
+            : 'Cloud sync fail hua — connection/URL check karein');
         }
       } catch (e) {
         if (showMsg) showToast('Cloud sync failed — URL check karein');
       }
     }
+
+    const AUTO_SYNC_INTERVAL_MS = 15000;
+    let autoSyncTimer = null;
+    function startAutoSync() {
+      if (autoSyncTimer !== null) clearInterval(autoSyncTimer);
+      autoSyncTimer = null;
+      if (!state.syncUrl) return;
+      autoSyncTimer = setInterval(() => {
+        if (document.visibilityState === 'visible') pushToCloud();
+      }, AUTO_SYNC_INTERVAL_MS);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state.syncUrl) pushToCloud();
+    });
+    window.addEventListener('online', () => {
+      if (state.syncUrl) pushToCloud();
+    });
 
     function nowDateTimeInput() {
       const d = new Date();
@@ -1529,13 +1596,20 @@
       const archCountEl = document.getElementById('count-archives');
       if (archCountEl) archCountEl.textContent = (state.archives || []).length;
       const cloudBadge = document.getElementById('cloud-badge');
+      const syncPill = document.getElementById('sync-status-pill');
       if (cloudBadge) {
         if (state.syncUrl) {
-          cloudBadge.textContent = 'Connected';
+          cloudBadge.textContent = 'Auto-sync on';
           cloudBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+          if (syncPill) syncPill.title = 'Auto-sync every 15 seconds';
         } else {
           cloudBadge.textContent = 'Not Connected';
           cloudBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700';
+          if (syncPill) {
+            syncPill.textContent = 'On device';
+            syncPill.title = 'Saved on this device';
+            syncPill.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+          }
         }
       }
     }
@@ -2127,6 +2201,7 @@
           item.amount = amt;
           item.isoDate = isoDate;
           item.date = formatDateTimeLabel(isoDate);
+          item.updatedAt = new Date().toISOString();
         }
       } else {
         const item = state.advances.find(x => x.id === id);
@@ -2135,6 +2210,7 @@
           item.amount = amt;
           item.isoDate = isoDate;
           item.date = formatDateTimeLabel(isoDate);
+          item.updatedAt = new Date().toISOString();
         }
       }
       saveState();
@@ -2453,9 +2529,12 @@
       const url = document.getElementById('sync-url-input').value.trim();
       state.syncUrl = url;
       saveState(true);
+      startAutoSync();
       if (url) {
         await pushToCloud();
-        showToast('Cloud sync connected & saved!');
+        showToast(cloudSyncSuccessful
+          ? 'Auto cloud sync connected (15 sec)!'
+          : 'Sync fail hua — URL/connection check karein');
       } else {
         showToast('Cloud sync disconnected');
       }
@@ -2559,6 +2638,8 @@
       document.body.classList.toggle('dark-mode', isDark);
       const icon = document.getElementById('dark-mode-icon');
       if (icon) icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      const label = document.getElementById('dark-mode-label');
+      if (label) label.textContent = isDark ? 'Light mode' : 'Dark mode';
       if (window.lucide) lucide.createIcons();
     }
 
@@ -2724,6 +2805,9 @@
       try { localStorage.setItem('room_hisab_theme', isDark ? 'dark' : 'light'); } catch (e) {}
       renderChart();
     });
+    document.getElementById('more-menu-panel').addEventListener('click', (e) => {
+      if (e.target.closest('button')) document.getElementById('more-menu').open = false;
+    });
 
     window.addEventListener('DOMContentLoaded', () => {
       try {
@@ -2738,6 +2822,7 @@
       renderAll();
       if (state.syncUrl) {
         pullFromCloud(false);
+        startAutoSync();
       }
     });
   </script>
